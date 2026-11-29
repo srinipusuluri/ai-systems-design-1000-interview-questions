@@ -8335,141 +8335,669 @@
 
 **Q1.** 🟢 Design an AI assistant over Salesforce that respects org-wide defaults, role hierarchy, and sharing rules. Where is permission enforced?
 
+<!-- answer -->
+> **Answer:** Salesforce already has complex sharing rules (org-wide defaults, role hierarchy, sharing rules). Do not try to copy them.
+>
+> - Query Salesforce **as the user** (OAuth per user), so Salesforce itself applies all permissions.
+> - If you build a search index, store record IDs and check access again with Salesforce (for example `UserRecordAccess`) before showing results.
+> - Permission is enforced **in Salesforce**, with your system only adding extra filters, never removing them.
+
 **Q2.** 🟡 Design the sync strategy for 40M Salesforce records into a retrieval index within API limits.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the **Bulk API** for the first full load (it is built for large volumes).
+> - After that, sync only changes (Change Data Capture or `LastModifiedDate` queries).
+> - Only sync the objects and fields needed.
+> - Spread work over time to stay within daily API limits; monitor usage.
+> - Run the first load in batches over several days if needed.
 
 **Q3.** 🟡 Design tools for the agent: which Salesforce operations are read-only, which require confirmation, which are forbidden?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Read-only (auto-allowed):** search accounts, get contact, view opportunities, view cases.
+> - **Need confirmation:** update a record, create a task, change an opportunity stage, send an email.
+> - **Forbidden:** delete records, mass updates, change sharing/permissions, export all data, change metadata or settings.
+
 **Q4.** 🔴 Design real-time change capture from Salesforce (Change Data Capture / Platform Events) into a vector index with 5-minute freshness.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Subscribe to **Change Data Capture** events for the needed objects.
+> - Events go into a queue.
+> - Workers fetch changed fields, rebuild the text, re-embed, and update the index (or delete on delete events).
+> - Track the event replay ID so you can resume after a crash.
+> - Monitor lag from change to index and alert above 5 minutes.
 
 **Q5.** 🟡 Design handling for custom objects and fields that differ per customer org in a multi-tenant AI product.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Read each customer's schema with the **Describe API** to learn their custom objects and fields.
+> - Store a per-tenant config mapping fields to meanings (for example `Region__c` = region).
+> - Let admins choose which custom fields to include.
+> - Build tools and prompts dynamically from this config.
+> - Keep each tenant's data and schema separate.
+
 **Q6.** 🔴 Design an AI layer that works across Sales Cloud, Service Cloud, and a data warehouse copy — and decide which is the source of truth for the answer.
+
+<!-- answer -->
+> **Answer:**
+>
+> - For live, transactional facts (current deal stage, open case) → **Sales/Service Cloud** is the source of truth.
+> - For history, trends, and analytics → the **data warehouse**.
+> - The assistant routes questions by type.
+> - Show the source and timestamp in each answer.
+> - If they disagree, trust the operational system for current values.
 
 ## 11.2 SAP (Q7–Q12)
 
 **Q7.** 🟢 Design integration with SAP S/4HANA for an AI assistant. What are your interface options and which do you choose?
 
+<!-- answer -->
+> **Answer:** Options:
+>
+> - **OData APIs** (standard SAP APIs) — modern and supported.
+> - **BAPIs/RFC** — older but complete.
+> - **SAP Business Technology Platform / Integration Suite** — central integration layer.
+> - **Replicated data** (SAP Datasphere or a data lake) — for read-heavy queries.
+>
+> Choice: use **released OData APIs** for live reads/writes and a **replicated data layer** for heavy analytics, both through an integration layer with proper auth.
+
 **Q8.** 🟡 Design an AI tool for "check order status" that respects SAP authorization objects.
+
+<!-- answer -->
+> **Answer:**
+>
+> - The tool calls SAP **as the user** (principal propagation via SSO), so SAP authorization objects decide what the user can see.
+> - If using a technical user, check the user's SAP roles before returning data.
+> - Only return fields needed for order status.
+> - Log every call.
 
 **Q9.** 🔴 Design a read-optimized data layer so AI queries do not hit the SAP production system.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Copy needed SAP data into a separate read store (SAP Datasphere, a data warehouse, or a replica database) using change data capture.
+> - AI queries go to this store, not production.
+> - Keep permission data in the copy to filter results.
+> - Refresh often enough for the use case (for example every 15 minutes).
+
 **Q10.** 🟡 Design handling for SAP's data model complexity — how do you make table joins comprehensible to an LLM?
+
+<!-- answer -->
+> **Answer:** SAP tables have short cryptic names (like VBAK, VBAP).
+>
+> - Build a **semantic layer**: clear views with business names ("SalesOrderHeader," "SalesOrderItem") and documented columns.
+> - Pre-build common joins as views.
+> - Give the LLM a small, described schema — or better, give it **fixed tools** like `get_order_status(order_id)` instead of letting it write SQL.
 
 **Q11.** 🔴 Design a write path (create a purchase requisition) with SAP-side validation, idempotency, and rollback.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The tool prepares the requisition and shows it to the user for confirmation.
+> - Call the SAP API; SAP validates it (budget, material, authorizations).
+> - Use an idempotency key (for example a unique external reference) so retries do not create duplicates.
+> - If later steps fail, cancel or delete the requisition (compensation).
+> - Log the SAP document number.
+
 **Q12.** 🟡 Design an AI assistant that spans SAP plus three non-SAP systems in one answer.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use separate tools per system.
+> - The agent calls them in parallel and combines the results.
+> - Use common IDs (customer number, material number) to link records — keep a mapping table if IDs differ.
+> - Cite each system in the answer.
+> - Handle cases where one system is down.
 
 ## 11.3 ServiceNow (Q13–Q18)
 
 **Q13.** 🟢 Design an AI agent that triages, categorizes, and routes ServiceNow incidents. Where does it stop and a human start?
 
+<!-- answer -->
+> **Answer:**
+>
+> - The agent reads new incidents, suggests category, priority, and assignment group with a confidence score.
+> - **High confidence + low risk:** apply automatically.
+> - **Low confidence or high priority (P1/P2), security, or VIP:** a human decides.
+> - Humans can override; overrides are tracked and used to improve.
+> - Measure accuracy of routing over time.
+
 **Q14.** 🟡 Design retrieval over the ServiceNow knowledge base with per-user knowledge-base access control.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Index knowledge articles with their **user criteria** (who can read them).
+> - At query time, get the user's roles and groups and filter results.
+> - Or check access with the ServiceNow API before showing an article.
+> - Sync article changes and permission changes regularly.
 
 **Q15.** 🔴 Design an agent that resolves a defined class of tickets end to end, with an auditable trail and a measured deflection rate.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Choose a clear, low-risk ticket type (for example password resets or access requests).
+> - The agent follows a defined workflow: verify user, check request, perform the action via API, update the ticket, notify the user.
+> - Every step is written to the ticket as a work note (audit trail).
+> - Escalate anything unusual.
+> - **Deflection rate** = tickets solved without a human ÷ total tickets of that type. Also check reopen rates.
+
 **Q16.** 🟡 Design integration that writes work notes and updates ticket state without breaking existing workflows and SLAs.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use official ServiceNow APIs, with a dedicated integration user.
+> - Only change fields allowed for the agent.
+> - Follow existing state transitions (do not skip steps).
+> - Write clear work notes labeled "AI assistant."
+> - Do not touch SLA timers directly.
+> - Test in a sub-production instance first.
 
 **Q17.** 🔴 Design the feedback loop where resolved tickets improve the knowledge base automatically, with human approval.
 
+<!-- answer -->
+> **Answer:**
+>
+> - When a ticket is resolved, an LLM checks if the solution is new and useful.
+> - It drafts a knowledge article from the ticket (with PII removed).
+> - A knowledge manager reviews and approves it.
+> - The approved article is published and indexed.
+> - Track how often new articles are used.
+
 **Q18.** 🟡 Design duplicate-incident detection at scale across 200K open tickets.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Embed new incidents (short description + key fields).
+> - Search for similar open incidents with vector search, filtered by time window and service.
+> - Use rules too (same CI, same error code).
+> - Suggest duplicates to agents for confirmation or link them automatically above a high score.
+> - Group related incidents into a problem record.
 
 ## 11.4 Workday (Q19–Q23)
 
 **Q19.** 🟢 Design an HR assistant over Workday. What is the sensitivity classification of the data, and what does that force in the architecture?
 
+<!-- answer -->
+> **Answer:** HR data is **highly sensitive**: salaries, performance reviews, health and leave info, personal details.
+>
+> This forces:
+>
+> - Strict per-user access (employees see only their own data, managers only their team's).
+> - Live queries to Workday as the user, not a broad copy in a shared index.
+> - Strong PII controls, minimal logging, short retention.
+> - Approved model providers with strong data terms, or self-hosted models.
+
 **Q20.** 🟡 Design authorization so a manager sees their team's data and an employee sees only their own — through the same assistant.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every request uses the user's identity.
+> - The tool calls Workday **as the user** or checks Workday's security groups, so Workday returns only allowed data.
+> - Manager queries are limited to their direct and indirect reports.
+> - Never rely on the model to filter data.
+> - Test with different user roles.
 
 **Q21.** 🔴 Design an assistant that answers policy questions from documents and personal questions from Workday records, in one conversation.
 
+<!-- answer -->
+> **Answer:**
+>
+> - A router decides the question type: general policy → document search; personal ("how many vacation days do I have?") → Workday tool.
+> - Both can be used in one answer ("Policy says X, and you have 12 days left").
+> - Personal data is fetched live and never cached across users.
+> - Clearly separate general and personal info in the answer.
+
 **Q22.** 🟡 Design a write path for time-off requests with approval routing.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The assistant collects dates and type, shows a summary, and asks for confirmation.
+> - It submits the request through the Workday API as the employee.
+> - Workday's own approval workflow sends it to the manager.
+> - The assistant tells the employee the status and updates them later.
+
 **Q23.** 🔴 Design PII controls for HR data flowing into an LLM, including what is masked and what is never sent.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Never send:** government IDs, bank details, health information, salaries (unless the user is asking about their own and policy allows).
+> - **Mask:** names of other people, addresses, phone numbers.
+> - Send only the fields needed for the question.
+> - Log metadata only.
+> - Use providers with zero-retention agreements.
 
 ## 11.5 Microsoft 365 (Q24–Q30)
 
 **Q24.** 🟢 Design retrieval across SharePoint, OneDrive, Outlook, and Teams with unified permission enforcement.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use Microsoft Graph connectors to read content and permissions.
+> - Map all permissions to Entra ID users and groups.
+> - Store allowed users/groups with each item in the index.
+> - At query time, filter by the user's group memberships.
+> - Or use the Microsoft Graph search API as the user, which handles permissions.
+
 **Q25.** 🟡 Design indexing via Microsoft Graph, respecting throttling limits over 20M items.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use **delta queries** to get only changes after the first load.
+> - Respect throttling: follow `Retry-After` headers and use backoff.
+> - Spread requests across time and use batching (`$batch`).
+> - Use multiple app registrations only if allowed by policy.
+> - Prioritize important sites.
 
 **Q26.** 🔴 Design permission-trimmed search where SharePoint ACLs change constantly and staleness is a security issue.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Subscribe to change notifications (webhooks) for permission changes.
+> - Re-sync permissions frequently for active sites.
+> - At query time, **double-check** access for top results with a live Graph call before showing them.
+> - Fail closed: if unsure, do not show the item.
+
 **Q27.** 🟡 Design an assistant that summarizes Teams threads and Outlook conversations without exposing messages the user cannot see.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Fetch messages **as the user** using delegated permissions, so Graph only returns messages they can see.
+> - Summarize only those messages.
+> - Do not store summaries in a shared place where others could see them.
+> - Respect private channels and chats.
 
 **Q28.** 🔴 Design integration with sensitivity labels and Microsoft Purview so AI output inherits classification.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Read the sensitivity labels of source documents.
+> - When generating output, apply the **highest label** among the sources (for example if a "Confidential" document is used, the output is labeled "Confidential").
+> - Use Purview APIs to apply labels to created files.
+> - Block sending highly confidential content to unapproved models.
+
 **Q29.** 🟡 Design handling for Office file formats (docx, pptx, xlsx) so structure survives ingestion.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use proper parsers for each format (for example python-docx, python-pptx, openpyxl, or a document intelligence service).
+> - **Word:** keep headings, lists, and tables.
+> - **PowerPoint:** one chunk per slide, include speaker notes.
+> - **Excel:** treat as tables with headers, per sheet.
+> - Convert to clean Markdown with structure.
+
 **Q30.** 🔴 Design the build-vs-buy decision versus Microsoft's native Copilot for a 40,000-seat enterprise.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Microsoft Copilot (buy):** built into Office apps, uses Microsoft permissions, quick to roll out, but per-seat cost and less control.
+> - **Build:** more control, custom features, maybe cheaper at scale, but long build time and ongoing maintenance.
+>
+> For 40,000 seats: compare total cost (licenses vs. build + run), value per user, and needs. Common answer: buy Copilot for general productivity (maybe not for every seat), and build custom solutions for special workflows that Copilot does not cover.
 
 ## 11.6 Google Workspace (Q31–Q35)
 
 **Q31.** 🟢 Design Drive/Gmail/Calendar integration with domain-wide delegation versus per-user OAuth. Which and why?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Domain-wide delegation:** a service account can act as any user in the domain. Powerful and easy for admins, but very risky if leaked.
+> - **Per-user OAuth:** each user grants access themselves. Safer, limited to that user, and easier to audit.
+>
+> Choose **per-user OAuth** by default. Use domain-wide delegation only for admin-approved background jobs, with narrow scopes and strong protections.
+
 **Q32.** 🟡 Design indexing of Google Docs with permission awareness and near-real-time change tracking.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the Drive API **changes feed** (with page tokens) to find changed files.
+> - Export Google Docs to text/HTML and index them.
+> - Read permissions for each file and store them.
+> - Re-check permissions on change events.
+> - Use push notifications (watch) for near-real-time updates.
 
 **Q33.** 🔴 Design an assistant that reads Sheets as structured data rather than text. What is the ingestion model?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Read Sheets via the Sheets API as tables (rows and columns with headers).
+> - Store them in a database or dataframe, not as text chunks.
+> - Let the assistant query them with tools (filter, sum, group) or generated SQL.
+> - Keep the sheet's metadata (title, owner, update time).
+
 **Q34.** 🟡 Design meeting-preparation automation across Calendar, Drive, and Gmail with a per-run data-access budget.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Before a meeting, the agent reads the calendar event, attendees, and related documents and recent emails.
+> - Limit what it reads: only items linked to the meeting or attendees, from the last N days, up to a set number of items (the data-access budget).
+> - Produce a short briefing.
+> - Run as the user with read-only access.
+
 **Q35.** 🔴 Design controls preventing an email-reading agent from acting on injected instructions inside a message.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Treat email content as untrusted data.
+> - Do not allow actions (send, forward, delete) without user confirmation.
+> - Scan emails for injection patterns.
+> - Limit the agent to reading and drafting.
+> - Block links and data sending to unknown addresses.
 
 ## 11.7 Slack (Q36–Q40)
 
 **Q36.** 🟢 Design a Slack-native AI assistant: app architecture, event handling, and the 3-second acknowledgment constraint.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Slack sends events (messages, mentions) to your app's endpoint.
+> - Slack requires a response within **3 seconds**, so immediately acknowledge with HTTP 200, then put the work on a queue.
+> - A worker processes it (calls the LLM) and posts the answer using the Slack API.
+> - Show a "thinking..." message and update it.
+> - Verify Slack's signing secret on each request.
+
 **Q37.** 🟡 Design channel-history retrieval that respects private channels, DMs, and per-user membership.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Only index channels the app is invited to, with membership lists.
+> - For each query, check the user's membership in each channel.
+> - DMs and private channels: only accessible to their members.
+> - Sync membership changes.
+> - Or search live as the user with a user token.
 
 **Q38.** 🔴 Design an assistant that participates in threads, maintains context across days, and knows when not to respond.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep thread history in a store keyed by thread ID.
+> - Respond only when @mentioned or in direct messages (not every message).
+> - Use a summary of older thread messages for long threads.
+> - Do not respond to bots or to its own messages.
+> - Stay quiet when humans are talking to each other.
+
 **Q39.** 🟡 Design rate-limit-aware architecture for a Slack app in a 30,000-person workspace.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Respect Slack API rate limits per method (tiers).
+> - Queue outgoing messages and send at a safe rate.
+> - Use events instead of polling.
+> - Cache user and channel info.
+> - Handle 429 responses with `Retry-After`.
+
 **Q40.** 🔴 Design the data-retention and compliance model for AI-generated Slack content under eDiscovery.
+
+<!-- answer -->
+> **Answer:**
+>
+> - AI messages are normal Slack messages, so they follow the workspace's retention and eDiscovery rules.
+> - Label AI-generated content clearly.
+> - Store the AI's logs (prompts, sources) with the same retention, linked to message IDs.
+> - Support legal hold and export.
 
 ## 11.8 Jira (Q41–Q45)
 
 **Q41.** 🟢 Design an AI assistant over Jira: search, summarization, and ticket creation with project-level permissions.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Search Jira **as the user** (OAuth), so project permissions are applied.
+> - Summarize issues, comments, and status.
+> - Creating tickets: draft the fields, show them to the user, and create after confirmation.
+> - Only allow projects the user can create issues in.
+
 **Q42.** 🟡 Design automatic epic/sprint summarization for 40 teams with weekly cadence.
+
+<!-- answer -->
+> **Answer:**
+>
+> - A weekly scheduled job pulls each team's epics and sprint data (issues done, in progress, blocked).
+> - An LLM writes a short summary: progress, risks, blockers.
+> - Post to Slack or Confluence.
+> - Use batch processing and cache results.
 
 **Q43.** 🔴 Design an agent that drafts tickets from a conversation, links duplicates, and assigns based on ownership rules.
 
+<!-- answer -->
+> **Answer:**
+>
+> - From the conversation, an LLM extracts title, description, and type.
+> - Search for similar existing tickets; suggest linking duplicates.
+> - Assign using ownership rules (component → team).
+> - Show the draft for confirmation before creating.
+
 **Q44.** 🟡 Design JQL generation from natural language with validation before execution.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The LLM turns a question into JQL, using a list of valid fields and projects.
+> - Validate the JQL with Jira's parser before running.
+> - Limit results (max results) and block heavy queries.
+> - Show the generated JQL to the user.
+> - If invalid, send the error back to the LLM to fix.
+
 **Q45.** 🔴 Design cross-tool correlation: a Jira ticket, a GitHub PR, a Slack thread, and a ServiceNow incident about the same problem.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Extract shared identifiers: ticket keys, error messages, service names, links.
+> - Link records that mention each other (for example a PR mentioning a Jira key).
+> - Use embedding similarity for records without direct links.
+> - Build a small graph of related items.
+> - Show all related items together in the assistant's answer.
 
 ## 11.9 REST APIs (Q46–Q53)
 
 **Q46.** 🟢 Design an automated pipeline that turns an OpenAPI spec into safe LLM tool definitions. What cannot be automated?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Automatically turn each endpoint into a tool definition (name, description, parameters from the spec).
+> - Filter and simplify: remove unneeded parameters.
+>
+> **Cannot be automated:**
+>
+> - Choosing which endpoints to expose.
+> - Writing good "when to use" descriptions.
+> - Deciding risk levels and which actions need approval.
+> - Business rules and security reviews.
+
 **Q47.** 🟡 Design handling for APIs with 200 endpoints when the agent should see 15.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Pick about 15 endpoints that match real user tasks.
+> - Create higher-level tools that combine several endpoints.
+> - Hide the rest, or load them only on demand.
+> - Review usage and adjust.
 
 **Q48.** 🔴 Design a universal API connector framework so onboarding a new SaaS system takes days, not months.
 
+<!-- answer -->
+> **Answer:** A connector framework provides:
+>
+> - Standard handling for auth (OAuth), pagination, retries, rate limits, and errors.
+> - A template for defining tools and data mapping.
+> - Built-in logging, metrics, and permission handling.
+> - Test harness.
+>
+> New connectors only need system-specific configuration and mapping, so they take days.
+
 **Q49.** 🟡 Design pagination handling so an agent does not fetch 400 pages to answer one question.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use filters and search parameters to get only relevant results.
+> - Fetch only the first page and show a total count.
+> - Use summary/aggregate endpoints where possible.
+> - Limit pages per question (for example max 3).
+> - Let the model ask for more if really needed.
 
 **Q50.** 🔴 Design retry, circuit breaking, and error normalization across 40 third-party APIs with inconsistent semantics.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Wrap every API with the same client library: timeouts, retries with backoff, and circuit breakers.
+> - **Normalize errors** into standard types: auth error, not found, rate limited, server error, timeout.
+> - Configure retry rules per API (some do not support safe retries).
+> - Monitor errors per API.
+
 **Q51.** 🟡 Design credential management for per-user OAuth across 40 SaaS integrations.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Users connect each SaaS app once (OAuth); store tokens encrypted in a vault, per user and per app.
+> - Refresh tokens automatically.
+> - Handle revoked tokens by asking the user to reconnect.
+> - Least scopes per app.
+> - Users can see and disconnect their connections.
 
 **Q52.** 🔴 Design webhook ingestion at 5,000 events/second feeding AI enrichment, with ordering and deduplication.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Webhook receivers verify signatures and quickly write events to a stream (Kafka/Kinesis).
+> - Partition by entity ID to keep order per entity.
+> - Deduplicate using event IDs.
+> - AI enrichment workers read from the stream with autoscaling.
+> - Use dead-letter queues for failures.
+
 **Q53.** 🟡 Design API response transformation that makes payloads legible to a model without losing needed fields.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep only needed fields.
+> - Rename cryptic fields to clear names.
+> - Flatten deeply nested JSON.
+> - Convert codes to meanings (for example status "3" → "Shipped").
+> - Format dates clearly.
+> - Make the transformation configurable per tool.
 
 ## 11.10 GraphQL (Q54–Q60)
 
 **Q54.** 🟢 Compare exposing GraphQL to an LLM versus wrapping it in fixed tools. Which do you choose and why?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Expose GraphQL directly:** flexible, but the model may write wrong, slow, or too-broad queries, and security is harder.
+> - **Fixed tools:** safer, predictable, easier to test, but less flexible.
+>
+> Choose **fixed tools** for most production cases. Use controlled GraphQL generation only for advanced analytics, with strict limits.
+
 **Q55.** 🟡 Design guardrails against a model generating a query that requests half the database.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Enforce a maximum number of results (limits on lists).
+> - Query cost analysis: reject queries above a cost budget.
+> - Depth limits.
+> - Timeouts.
+> - Read-only access.
+> - Permissions on the data.
 
 **Q56.** 🔴 Design query-complexity limits, depth limits, and cost analysis for LLM-generated GraphQL.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Depth limit:** for example max 5 levels.
+> - **Complexity:** assign a cost to each field and list; reject queries above a total.
+> - **List limits:** require `first`/`limit` arguments with maximums.
+> - Analyze the query before running it.
+> - Return clear errors to the model so it can fix the query.
+
 **Q57.** 🟡 Design schema introspection exposure so the model can compose valid queries without a 60K-token schema dump.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Give the model a **small, relevant part of the schema** — only types related to the question.
+> - Provide a tool to look up type details on demand.
+> - Write short descriptions for each type and field.
+> - Provide example queries.
 
 **Q58.** 🔴 Design field-level authorization for LLM-generated GraphQL queries.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check permissions for each requested field (for example salary only for HR).
+> - Use the user's identity in the GraphQL server.
+> - Fields the user cannot see are removed or cause an error.
+> - Enforce in the server, not by the model.
+
 **Q59.** 🟡 Design mutation safety: validation, confirmation, and rollback for LLM-generated writes.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Only allow specific, approved mutations.
+> - Validate inputs.
+> - Show the user a preview and ask for confirmation.
+> - Record the state before the change so it can be reverted.
+> - Log every mutation.
+
 **Q60.** 🔴 **Capstone:** Design an **enterprise integration platform** for an AI assistant connecting to 15 systems (Salesforce, SAP, ServiceNow, Workday, M365, Slack, Jira, and 8 internal APIs): unified identity and permission propagation, connector framework, freshness SLAs, rate-limit management, observability, and the onboarding process for system 16.
+
+<!-- answer -->
+> **Answer:** **Identity:** SSO with the company IdP; per-user OAuth or token exchange for each system so each system applies its own permissions.
+>
+> **Connector framework:** shared library for auth, pagination, retries, rate limits, error normalization, and data mapping; each connector is a set of tools plus sync jobs.
+>
+> **Freshness:** change events (CDC, webhooks) where available, scheduled delta sync otherwise; freshness SLA per system and monitoring.
+>
+> **Rate limits:** central rate-limit manager per system, queues, and priorities.
+>
+> **Observability:** per-connector metrics, traces, error rates, and audit logs.
+>
+> **Onboarding system 16:** request form → security review → build connector from template → define tools and risk levels → test (unit, permissions, agent selection) → pilot → production. Target: 1–2 weeks.
+
 # Domain 12 — AI Deployment (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
@@ -8481,117 +9009,551 @@
 
 **Q1.** 🟢 Design the Kubernetes deployment for an AI gateway and orchestrator. What are the deployments, services, and config objects?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Deployments:** `ai-gateway` and `orchestrator`, each with several replicas.
+> - **Services:** a ClusterIP service for each, plus an Ingress (or gateway) to expose the gateway.
+> - **ConfigMaps:** routing rules, model lists, non-secret settings.
+> - **Secrets:** provider API keys (better: loaded from a vault).
+> - **HPA:** autoscaling for both.
+> - **PodDisruptionBudget:** keeps a minimum number running during updates.
+> - Probes (liveness/readiness), resource requests/limits, and NetworkPolicies.
+
 **Q2.** 🟡 Design HPA for a workload where request duration ranges from 200ms to 90 seconds. Why is CPU the wrong scaling metric?
+
+<!-- answer -->
+> **Answer:** AI services spend most of their time **waiting** for the model API, not using CPU. So CPU stays low even when the service is full of requests.
+>
+> Better scaling metrics:
+>
+> - Number of **in-flight (concurrent) requests** per pod.
+> - Queue depth.
+> - Active streams.
+>
+> Use custom metrics (via Prometheus adapter or KEDA) to scale on these.
 
 **Q3.** 🟡 Design graceful shutdown for pods handling long-running streaming responses.
 
+<!-- answer -->
+> **Answer:**
+>
+> - When a pod is told to stop, mark it **not ready** so no new requests come in.
+> - Let current streams finish.
+> - Set `terminationGracePeriodSeconds` longer than the longest normal stream (for example 120 seconds).
+> - Use a `preStop` hook to delay shutdown.
+> - For very long streams, let the client reconnect and resume on another pod.
+
 **Q4.** 🔴 Design GPU node pools, scheduling, and bin-packing for self-hosted model inference alongside CPU services.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Create separate **GPU node pools** with taints, so only GPU workloads run there.
+> - Inference pods use tolerations and request GPUs.
+> - CPU services run on normal nodes.
+> - Pack models efficiently: use GPU sharing (MIG or time-slicing) for small models.
+> - Use the cluster autoscaler to add GPU nodes only when needed.
 
 **Q5.** 🔴 Design a Kubernetes architecture for a stateful agent platform where runs last 40 minutes and pods get evicted.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Do not keep the run's state only in the pod.
+> - Save checkpoints after each step to a database.
+> - Use a durable workflow engine to run steps.
+> - When a pod is evicted, another pod picks up the run from the last checkpoint.
+> - Use PodDisruptionBudgets and graceful shutdown to reduce evictions.
+
 **Q6.** 🟡 Design resource requests and limits for an inference service. What happens on OOM, and how do you prevent it?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Set memory **requests** to normal usage and **limits** a bit higher.
+> - If a pod uses more memory than its limit, Kubernetes kills it (OOMKilled), and in-flight requests fail.
+> - Prevent it: measure memory under real load, limit request sizes and concurrency per pod, stream large data instead of loading it fully, and alert on memory usage near limits.
 
 **Q7.** 🔴 Design multi-tenancy on shared clusters: namespaces, quotas, network policy, and noisy-neighbor isolation.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Namespaces** per team or tenant.
+> - **ResourceQuotas** to cap CPU, memory, and GPUs per namespace.
+> - **LimitRanges** for default pod limits.
+> - **NetworkPolicies** to block traffic between namespaces.
+> - **RBAC** so teams only manage their own namespace.
+> - Priority classes and separate node pools for critical or heavy workloads.
+
 **Q8.** 🟡 Design config and secret management for prompts, model keys, and feature flags in Kubernetes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Prompts:** in a prompt registry or Git, loaded at runtime (or as ConfigMaps).
+> - **Model keys:** in a secrets manager (Vault, AWS Secrets Manager) synced with External Secrets or a CSI driver, never in plain YAML.
+> - **Feature flags:** in a feature flag service, not in config files.
+> - Rotate secrets and version configs.
 
 ## 12.2 Docker (Q9–Q14)
 
 **Q9.** 🟢 Design the container image for an AI service. What goes in, what stays out, and why does image size matter here?
 
+<!-- answer -->
+> **Answer:** **In:** your app code, needed libraries, a small base image, a non-root user.
+>
+> **Out:** secrets, model weights (usually), dev tools, test data, caches.
+>
+> Size matters because large images take longer to download, so **new pods start slower** — which hurts autoscaling during traffic spikes.
+
 **Q10.** 🟡 Design image layering for a service whose model weights are 14GB.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do **not** bake 14GB weights into the image.
+> - Keep the image small (code and runtime).
+> - Load weights from fast storage at startup (object storage, shared volume, or a node-local cache).
+> - Or pre-load weights on nodes (DaemonSet or a pre-warmed cache) so new pods start fast.
+> - If weights must be in the image, put them in their own layer that changes rarely.
 
 **Q11.** 🔴 Design a build pipeline producing reproducible images with an SBOM and vulnerability scanning gates.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Pin all dependency versions and base image digests.
+> - Build in CI with the same tools every time.
+> - Generate an **SBOM** (software bill of materials) for every image.
+> - Scan for vulnerabilities; **block** images with critical issues.
+> - Sign images and only allow signed images in the cluster.
+
 **Q12.** 🟡 Design local development that mirrors production without requiring a GPU.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use Docker Compose or a local Kubernetes (kind, minikube) with the same services.
+> - Replace the GPU model with a **hosted API** or a small CPU-friendly model.
+> - Use a mock model server for fast tests.
+> - Use the same config format, just different values.
 
 **Q13.** 🔴 Design container startup optimization when model loading takes 90 seconds and autoscaling needs to be fast.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a few **warm spare pods** (over-provisioning).
+> - Cache model weights on nodes so they don't download each time.
+> - Use faster weight formats and loading methods.
+> - Scale up earlier (predictive scaling, lower thresholds).
+> - Readiness probe only passes after the model is loaded.
+
 **Q14.** 🟡 Design the sidecar pattern for guardrails or telemetry. When is a sidecar better than in-process?
+
+<!-- answer -->
+> **Answer:** A sidecar is a separate container in the same pod.
+>
+> Better than in-process when:
+>
+> - Many services in different languages need the same feature.
+> - A separate team owns it and updates it on its own schedule.
+> - You want isolation (a crash does not kill the app).
+>
+> In-process is better when latency is critical and only one service uses it.
 
 ## 12.3 Serverless (Q15–Q21)
 
 **Q15.** 🟢 When is serverless right for AI workloads and when is it a trap? Give the decision rule.
 
+<!-- answer -->
+> **Answer:** **Right:** spiky or low traffic, short tasks, event-driven jobs (process an uploaded file), and when you want no servers to manage.
+>
+> **Trap:** long-running agents, streaming for minutes, steady high traffic (costly), GPU models, and heavy cold starts.
+>
+> Rule: short, bursty, stateless → serverless. Long, steady, or GPU → containers.
+
 **Q16.** 🟡 Design a serverless RAG API. What are the cold-start, timeout, and connection-pooling problems?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Cold starts:** first request is slow → keep functions small, use provisioned concurrency for important paths.
+> - **Timeouts:** the LLM call must finish within the function limit → set timeouts and stream if supported.
+> - **Connection pooling:** thousands of function instances can overwhelm the vector DB → use a connection proxy or HTTP-based APIs, and reuse connections across invocations.
 
 **Q17.** 🔴 Design a serverless architecture for a 15-minute agent run when your function limit is 15 minutes.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Do not run it as one function.
+> - Use a workflow service (Step Functions, Durable Functions) to split the run into steps.
+> - Each step is a short function that saves its state.
+> - The workflow handles waiting, retries, and long totals.
+
 **Q18.** 🟡 Design streaming responses from a serverless function. What are the platform constraints?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Not all serverless platforms support streaming; some do (for example response streaming in AWS Lambda, Cloud Run).
+> - Limits: maximum duration, response size, and API gateway buffering.
+> - Use platform features built for streaming, or a WebSocket service.
+> - Make sure no proxy in front buffers the response.
 
 **Q19.** 🔴 Design serverless cost modeling versus always-on containers for a workload with 8× peak-to-trough variance. Show the break-even.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Serverless:** pay per request. Cost follows traffic.
+> - **Containers:** pay for capacity all the time, sized for peak (8× the low point).
+>
+> Example: if containers cost $10,000/month at peak size and serverless costs $0.0005 per request, break-even = 20M requests/month. Below that, serverless is cheaper; above that, containers are cheaper. With 8× variance, containers waste a lot at off-peak, which favors serverless unless volume is high.
+
 **Q20.** 🟡 Design connection management to a vector database from thousands of concurrent function instances.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use a **connection proxy** or pooler (like RDS Proxy, PgBouncer).
+> - Prefer HTTP-based vector DB APIs that do not need long connections.
+> - Reuse connections across invocations (create the client outside the handler).
+> - Limit maximum function concurrency.
+
 **Q21.** 🔴 Design a hybrid: serverless for bursty inference, containers for the hot path, sharing configuration and code.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Write the core logic as a shared library.
+> - Package it into a container for the hot path (always-on).
+> - Package the same library into serverless functions for bursts.
+> - Both read the same config from a shared service.
+> - A router sends overflow traffic to serverless.
 
 ## 12.4 Blue/Green Deployment (Q22–Q27)
 
 **Q22.** 🟢 Design blue/green for an AI service. What is different from a normal web service deployment?
 
+<!-- answer -->
+> **Answer:** Blue/green: run the new version (green) next to the old (blue), then switch traffic.
+>
+> Differences for AI:
+>
+> - You must check **answer quality**, not just errors.
+> - Model and prompt changes can change behavior even with no code change.
+> - Long streams and agent runs must finish or move.
+> - Caches and indexes might need to be warmed for green.
+
 **Q23.** 🟡 Design blue/green for a vector index rebuild where the index is 1.2TB.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Build the new index (green) next to the old one.
+> - Replay changes that happened during the build.
+> - Test green with evaluation queries.
+> - Switch with an alias.
+> - Keep blue for rollback until stable.
+> - Plan for double storage during the swap.
 
 **Q24.** 🔴 Design blue/green when the change is a model version and quality — not error rate — is the acceptance criterion.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Send a small share of traffic (or shadow traffic) to green.
+> - Score outputs with LLM judges and the eval set.
+> - Compare quality metrics between blue and green.
+> - Promote only if quality is equal or better; otherwise roll back.
+
 **Q25.** 🟡 Design conversation-state handling during a blue/green cutover so active sessions survive.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store conversation state in a shared database, not in the app.
+> - Both blue and green can read it.
+> - Keep existing sessions on blue until they end (or move them at a natural break).
+> - New sessions start on green.
 
 **Q26.** 🔴 Design coordinated deployment when code, prompt, model, and index must change together.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Version all four together as one **release bundle** (code version + prompt version + model version + index version).
+> - Deploy the parts in a safe order: index and model first (available but unused), then code and prompt that use them.
+> - Switch with one config change or flag.
+> - Roll back by switching to the previous bundle.
+
 **Q27.** 🟡 Design the cutover decision: what evidence promotes green to primary, and who decides?
+
+<!-- answer -->
+> **Answer:** Evidence:
+>
+> - Error rate and latency equal or better.
+> - Quality scores equal or better.
+> - No safety issues.
+> - Business metrics stable.
+>
+> Who decides: automated gates first, then the release owner (or on-call lead) approves.
 
 ## 12.5 Canary Releases (Q28–Q34)
 
 **Q28.** 🟢 Design canary release for a prompt change. What percentage, over what window, gated by which metrics?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Start at 1–5% of traffic.
+> - Window: 24 hours or a set number of requests (enough for statistics).
+> - Gate metrics: thumbs-down rate, judge quality score, error rate, latency, cost, and safety flags.
+> - Increase in steps (5% → 25% → 50% → 100%).
+
 **Q29.** 🟡 Design canary analysis when your quality metric has a 3-hour feedback delay from user signals.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use fast signals first: LLM judge on sampled outputs (minutes), format errors, refusals.
+> - Keep the canary at low traffic until user signals arrive (3+ hours).
+> - Do not promote before the delayed metrics are in.
+> - Or use proxy signals (regenerate rate) that arrive faster.
 
 **Q30.** 🔴 Design a canary for a model upgrade where 2% of users get the new model and you need statistical confidence in 48 hours.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Estimate the sample size needed to detect the change you care about.
+> - With 2% of users, check if you will get enough data in 48 hours; if not, increase to 5–10%.
+> - Use paired metrics and confidence intervals.
+> - Use LLM judges on sampled outputs for faster quality signals.
+
 **Q31.** 🟡 Design sticky canary assignment so a user does not flip between model versions mid-conversation.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Assign users to versions by **hashing their user ID** (or session ID).
+> - The same user always gets the same version.
+> - Store the version in the session so a conversation never switches mid-way.
 
 **Q32.** 🔴 Design canary for a multi-tenant product where you canary by tenant rather than by request. What are the trade-offs?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **By tenant:** each tenant gets a consistent experience, easier support, and you can pick friendly tenants first. But tenants differ a lot, so results may not represent everyone, and one big tenant can be badly affected.
+> - **By request:** more random and statistically clean, but users may see mixed behavior.
+>
+> For B2B, canary by tenant, starting with internal and low-risk tenants.
+
 **Q33.** 🟡 Design the automated abort criteria for a canary. What are the three tripwires?
 
+<!-- answer -->
+> **Answer:** Three tripwires:
+>
+> 1. **Error rate** rises above the baseline by a set amount.
+> 2. **Quality score** (judge or feedback) drops below a threshold.
+> 3. **Latency or cost** rises beyond limits.
+>
+> Any one triggers automatic rollback.
+
 **Q34.** 🔴 Design progressive delivery across 4 dimensions (region, tenant tier, feature, user cohort) without a combinatorial explosion.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not test every combination.
+> - Roll out in a fixed order of stages: internal users → one region → low-tier tenants → more regions → high-tier tenants → everyone.
+> - Each stage has gates.
+> - Features are controlled by flags separately.
 
 ## 12.6 Feature Flags (Q35–Q40)
 
 **Q35.** 🟢 Design a feature-flag taxonomy for AI: release flags, kill switches, experiment flags, and config flags.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Release flags:** turn a new feature on/off during rollout. Short-lived.
+> - **Kill switches:** turn off a feature instantly in an emergency. Long-lived.
+> - **Experiment flags:** A/B tests of prompts or models. Short-lived.
+> - **Config flags:** choose model, thresholds, limits. Long-lived.
+>
+> Name flags by type and give each an owner and expiry date.
+
 **Q36.** 🟡 Design flag-driven model selection so switching providers requires no deploy.
+
+<!-- answer -->
+> **Answer:**
+>
+> - A flag controls which provider/model each feature uses.
+> - The gateway reads the flag on each request.
+> - Switching providers = changing the flag value.
+> - Test both options in advance, and log which one was used.
 
 **Q37.** 🔴 Design flag evaluation in the request path with a sub-millisecond budget and a safe default on flag-service failure.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use a flag SDK that keeps flags **in local memory** and gets updates in the background (streaming).
+> - Evaluation is a memory lookup (microseconds).
+> - If the flag service is down, use the last known values.
+> - If no values at all, use **safe defaults** written in code.
+
 **Q38.** 🟡 Design flag hygiene so you do not accumulate 400 stale flags.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every flag has an owner and an expiry date.
+> - Tools report flags that have not changed or been evaluated for 30+ days.
+> - Remove flags after full rollout as part of the definition of "done."
+> - Regular cleanup reviews.
 
 **Q39.** 🔴 Design per-tenant flag configuration where enterprise customers pin a model version contractually.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Per-tenant flag targeting: tenant X → model version Y.
+> - Lock contract-pinned flags so they cannot be changed without approval.
+> - Track deprecation dates of pinned models and contact customers early.
+> - Test pinned versions in every release.
+
 **Q40.** 🟡 Design the audit trail for flag changes that alter AI behavior in a regulated environment.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every flag change is logged: who, when, old value, new value, reason, and approval.
+> - Changes to AI behavior flags require approval (four-eyes).
+> - Logs are kept in tamper-evident storage.
+> - Link changes to tickets.
 
 ## 12.7 Rollbacks (Q41–Q46)
 
 **Q41.** 🟢 Design rollback for each of the four artifacts — code, prompt, model, index. Which is hardest and why?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Code:** redeploy the previous version — easy.
+> - **Prompt:** switch the version pin — easy and fast.
+> - **Model:** switch back to the old model — easy, unless the provider retired it.
+> - **Index:** hardest — it is large and slow to rebuild; you need the old index kept or a snapshot.
+>
+> Index rollback is hardest because of size and because data may have changed since.
+
 **Q42.** 🟡 Design rollback when the new version already wrote data in a new format.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Make new versions write data the old version can still read (backward-compatible formats).
+> - Use expand/contract migrations: first add new fields, keep old ones, then remove old ones later.
+> - If needed, run a script to convert new-format data back.
+> - Test rollback before release.
 
 **Q43.** 🔴 Design rollback of a model version when the provider has deprecated the old one. What is your contingency?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep tested **backup options**: another model or provider that already passed evaluation.
+> - Watch deprecation notices and migrate early.
+> - Have prompts ready for the backup model.
+> - If the old model is gone, "rollback" means moving to the best tested alternative.
+
 **Q44.** 🟡 Design the rollback decision tree for on-call: what symptoms trigger which rollback?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Errors or crashes after a code deploy → **roll back code**.
+> - Quality drop, odd answers after a prompt change → **roll back prompt**.
+> - Behavior changes with no deploy on your side → check provider model change → **pin the previous model**.
+> - Wrong or missing documents → **roll back index**.
+> - Unsure → roll back the most recent change first.
 
 **Q45.** 🔴 Design a rollback that takes under 3 minutes for a system with a 1.2TB index and 40 services.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep the previous version of everything **ready to run**: old pods (blue), old prompt versions, old index kept alive.
+> - Rollback = switching pointers (load balancer, version pin, index alias) — not rebuilding.
+> - One command or button does it all.
+> - Practice it regularly.
+
 **Q46.** 🟡 Design rollback testing — how do you know your rollback path works before you need it?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Test rollback in staging on every release.
+> - Practice rollbacks in production regularly (game days).
+> - Automate rollback so it runs the same way every time.
+> - Measure rollback time.
 
 ## 12.8 Multi-Region Deployment (Q47–Q50)
 
 **Q47.** 🟡 Design a deployment pipeline that rolls out to 3 regions sequentially with bake time and automated gates.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Deploy to region 1 (smallest or lowest risk).
+> 2. Wait a **bake time** (for example 1–2 hours) and check gates (errors, latency, quality).
+> 3. If good, deploy to region 2; repeat.
+> 4. Then region 3.
+> 5. Any failed gate stops the pipeline and rolls back.
+
 **Q48.** 🔴 Design deployment when regions must run different model versions due to regional availability.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Store model version per region in config.
+> - Run evaluations for each region's model.
+> - Deploy code that supports all models in use.
+> - Track differences and tell users if features differ by region.
 
 **Q49.** 🟡 Design configuration drift detection across regions.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep all configuration in Git.
+> - Regularly compare live config in each region with Git (GitOps tools like Argo CD do this).
+> - Alert on differences.
+> - Auto-correct drift or require a pull request to fix it.
+
 **Q50.** 🔴 **Capstone:** Design the **complete deployment platform** for an enterprise AI system: 40 services, 3 regions, independently versioned code/prompts/models/indexes, canary with quality gates, sub-5-minute rollback, feature flags, and a full audit trail for a regulated environment. Include the CI/CD pipeline design and the release process.
+
+<!-- answer -->
+> **Answer:** **Artifacts:** code (container images), prompts (registry), models (version pins), indexes (alias-switched) — each versioned and combined into a release bundle.
+>
+> **CI/CD pipeline:** build → test → security scans → eval suite (quality gate) → staging deploy → approval → canary in region 1 → bake → region 2 → region 3.
+>
+> **Canary:** 5% with quality, error, latency, and cost gates; automatic abort.
+>
+> **Rollback (< 5 min):** keep the previous bundle live and switch pointers with one command.
+>
+> **Feature flags:** kill switches for every AI feature; model selection via flags.
+>
+> **Audit:** every deploy, flag change, prompt change, and approval is logged in tamper-evident storage, linked to tickets.
+>
+> **Release process:** weekly release train, emergency fixes with a faster approval path, and clear ownership per artifact.
+
 # Domain 13 — Cloud AI Architecture (60 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
@@ -8603,141 +9565,657 @@
 
 **Q1.** 🟢 Design a RAG architecture entirely on AWS. Name the services for ingestion, storage, retrieval, inference, and orchestration.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Ingestion:** S3 (documents) → S3 events → Lambda or Step Functions → Textract (OCR) → chunking.
+> - **Embeddings & inference:** Amazon Bedrock (embedding and chat models).
+> - **Storage/retrieval:** OpenSearch Service (vector + keyword) or Aurora PostgreSQL with pgvector.
+> - **Orchestration:** Lambda / ECS / EKS for the API, Step Functions for workflows.
+> - **Front door:** API Gateway + Cognito or IAM Identity Center for auth.
+> - **Monitoring:** CloudWatch, X-Ray.
+
 **Q2.** 🟡 Compare OpenSearch, Aurora pgvector, and a managed vector service for 50M chunks on AWS. Choose and defend.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **OpenSearch:** vectors plus strong keyword search (hybrid), filters, and scale. Needs tuning and memory.
+> - **Aurora pgvector:** simple if you already use Postgres; good for SQL filters; 50M is possible but needs care.
+> - **Managed vector service:** easy, but another vendor and cost.
+>
+> Choice for 50M chunks with hybrid needs: **OpenSearch**, because hybrid search and scale matter most for RAG.
 
 **Q3.** 🟡 Design document ingestion with S3 events, Lambda, Textract, and Step Functions. Where does it break at scale?
 
+<!-- answer -->
+> **Answer:** Flow: file lands in S3 → S3 event → Lambda starts a Step Functions workflow → Textract extracts text → Lambda chunks and embeds → write to the index.
+>
+> Breaks at scale:
+>
+> - Textract and Bedrock **rate limits**.
+> - Lambda **concurrency limits** and 15-minute timeout for big files.
+> - Too many S3 events at once.
+>
+> Fix: put SQS queues between steps, control concurrency, and use async Textract APIs for large documents.
+
 **Q4.** 🔴 Design an agent platform on AWS with Step Functions for durable orchestration and per-run cost tracking.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Each agent run is a **Step Functions** execution (durable, with retries and waits).
+> - Each step is a Lambda or ECS task calling Bedrock and tools.
+> - Store state in DynamoDB.
+> - Tag each run with a run ID; record token usage per step in DynamoDB or CloudWatch to calculate cost per run.
+> - Set run-level limits and stop when exceeded.
 
 **Q5.** 🟡 Design VPC networking so AI workloads reach model endpoints privately with no internet egress.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Put workloads in **private subnets** with no internet gateway.
+> - Use **VPC endpoints (PrivateLink)** for Bedrock, S3, and other AWS services.
+> - No NAT gateway, or a NAT with strict allowlists.
+> - Security groups and endpoint policies to control access.
+
 **Q6.** 🔴 Design AWS cost optimization for a $200K/month AI workload: reserved capacity, storage tiering, and data transfer.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Reserved capacity:** Bedrock provisioned throughput or Savings Plans for steady load.
+> - **Storage tiering:** S3 Intelligent-Tiering; move old data to cheaper classes.
+> - **Data transfer:** keep services in one region and AZ where possible; use VPC endpoints to avoid NAT charges.
+> - Also: prompt caching, cheaper models, batch inference.
+> - Use Cost Explorer and tags to track.
+
 **Q7.** 🟡 Design observability on AWS for AI workloads: what goes to CloudWatch, what needs a third party, and why?
+
+<!-- answer -->
+> **Answer:**
+>
+> - **CloudWatch:** infrastructure metrics, logs, alarms, basic traces (X-Ray).
+> - **Third-party or specialized tools:** LLM-specific tracing (prompts, tokens, evaluations), quality dashboards, and better trace search.
+>
+> Why: CloudWatch is good for infrastructure but weak for viewing LLM conversations, evaluation scores, and agent traces.
 
 ## 13.2 Azure (Q8–Q14)
 
 **Q8.** 🟢 Design an enterprise AI architecture on Azure integrated with Entra ID and Microsoft 365 data.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Identity:** Entra ID for SSO and groups.
+> - **Data:** Microsoft Graph for SharePoint, OneDrive, Teams, Outlook.
+> - **Search:** Azure AI Search with security trimming.
+> - **Models:** Azure OpenAI.
+> - **Apps:** Azure Container Apps, App Service, or AKS.
+> - **Security:** private endpoints, Key Vault, Purview labels, Defender.
+> - **Monitoring:** Azure Monitor and Application Insights.
+
 **Q9.** 🟡 Compare Azure AI Search, Cosmos DB vector support, and PostgreSQL flexible server with pgvector. Choose for a 30M-chunk corpus.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Azure AI Search:** built for search — hybrid, semantic ranking, security filters, connectors.
+> - **Cosmos DB vector:** good if your app data is already in Cosmos.
+> - **PostgreSQL pgvector:** good for SQL-heavy apps.
+>
+> For a 30M-chunk RAG corpus: **Azure AI Search** — best search features and built-in hybrid search and reranking.
 
 **Q10.** 🟡 Design permission-trimmed retrieval over SharePoint using Azure AI Search security filters.
 
+<!-- answer -->
+> **Answer:**
+>
+> - During indexing, store each document's allowed user and group IDs in a field.
+> - At query time, get the user's group IDs from Entra ID.
+> - Add a filter: `group_ids/any(g: search.in(g, 'id1,id2,...'))`.
+> - Keep permissions in sync as they change.
+> - (Newer built-in ACL features can also be used where available.)
+
 **Q11.** 🔴 Design a multi-region Azure deployment with data residency in EU and North America, including private networking.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Separate deployments in EU and North America regions.
+> - Each region has its own Azure OpenAI, AI Search, storage, and logs.
+> - Route users to their home region based on location/tenant.
+> - Private endpoints and VNets in each region.
+> - Azure Policy to block resources in other regions.
+> - No cross-region data replication for residency data.
 
 **Q12.** 🟡 Design quota and capacity management for Azure OpenAI PTUs versus pay-as-you-go.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **PTUs (provisioned throughput units):** reserved capacity, predictable latency, fixed cost. Good for steady, high traffic.
+> - **Pay-as-you-go:** pay per token, but rate limits and variable latency.
+>
+> Strategy: buy PTUs for baseline load; send overflow to pay-as-you-go. Monitor usage and adjust.
+
 **Q13.** 🔴 Design an Azure landing zone for AI: subscriptions, policy, networking, and identity for 30 teams.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Subscriptions:** per team or per environment, organized in management groups.
+> - **Azure Policy:** enforce allowed regions, private endpoints, tagging, and approved services.
+> - **Networking:** hub-and-spoke VNets with central firewall.
+> - **Identity:** Entra ID, RBAC, managed identities.
+> - Shared services (gateway, AI Search, monitoring) in a platform subscription.
+
 **Q14.** 🟡 Design private endpoints and network isolation so no AI traffic traverses the public internet.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use **private endpoints** for Azure OpenAI, AI Search, Storage, and Key Vault.
+> - Turn off public network access on these services.
+> - Use private DNS zones so names resolve to private IPs.
+> - Connect on-prem through ExpressRoute or VPN.
+> - Firewall rules to block internet traffic.
 
 ## 13.3 Google Cloud (Q15–Q20)
 
 **Q15.** 🟢 Design a RAG system on Google Cloud. Name the services and the data flow.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Storage:** Cloud Storage for documents.
+> - **Ingestion:** Pub/Sub + Dataflow or Cloud Run; Document AI for parsing.
+> - **Embeddings & models:** Vertex AI (Gemini, embedding models).
+> - **Vector search:** Vertex AI Vector Search (or AlloyDB).
+> - **App:** Cloud Run or GKE.
+> - Flow: upload → parse → chunk → embed → index → query → retrieve → generate.
+
 **Q16.** 🟡 Compare Vertex AI Vector Search, AlloyDB with vector support, and BigQuery vector search. Pick per use case.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Vertex AI Vector Search:** very large scale and fast vector search — use for big RAG indexes.
+> - **AlloyDB vector:** when data is relational and needs SQL and transactions.
+> - **BigQuery vector search:** analytics and batch use cases on data already in BigQuery — not low-latency chat.
 
 **Q17.** 🟡 Design an ingestion pipeline with Cloud Storage, Pub/Sub, Dataflow, and Document AI.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Files land in **Cloud Storage** → notification to **Pub/Sub**.
+> - **Dataflow** reads messages, calls **Document AI** for parsing/OCR, chunks text, calls embeddings, and writes to the index.
+> - Dead-letter topics for failures.
+> - Autoscaling Dataflow workers.
+
 **Q18.** 🔴 Design an architecture that uses BigQuery as the analytical source and Vertex as the AI layer, with governed access.
+
+<!-- answer -->
+> **Answer:**
+>
+> - BigQuery holds governed data with access controls (row-level and column-level security).
+> - Vertex AI agents query BigQuery **as the user** or via authorized views.
+> - Use tools that run safe queries, not free SQL, or validate generated SQL.
+> - Use Dataplex for data governance and policy tags.
 
 **Q19.** 🟡 Design IAM for AI workloads on GCP using workload identity federation.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use **Workload Identity** on GKE so pods use Google service accounts without keys.
+> - Use **Workload Identity Federation** for external systems (AWS, on-prem, GitHub) to get short-lived Google credentials.
+> - No long-lived service account keys.
+> - Least-privilege roles per service.
+
 **Q20.** 🔴 Design GCP cost controls for a workload with unpredictable agentic traffic.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Set budgets and alerts in Cloud Billing.
+> - Use quotas to cap usage per project.
+> - Per-run limits in the agent platform.
+> - Use cheaper models for simple steps.
+> - Monitor cost per run and per team daily.
 
 ## 13.4 Amazon Bedrock (Q21–Q27)
 
 **Q21.** 🟢 Design a Bedrock-based architecture. What does Bedrock give you that direct provider APIs do not?
 
+<!-- answer -->
+> **Answer:** Bedrock gives:
+>
+> - Many models (Anthropic, Meta, Mistral, Amazon, etc.) through one API.
+> - Data stays in your AWS account boundary; IAM, VPC endpoints, CloudTrail logging.
+> - Built-in features: Guardrails, Knowledge Bases, Agents, batch inference.
+> - AWS billing and compliance programs.
+>
+> Direct provider APIs may get the newest features first.
+
 **Q22.** 🟡 Design cross-region inference and model availability handling in Bedrock.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use Bedrock **cross-region inference profiles** to send requests to other regions automatically during high load.
+> - Check which models are available in which regions.
+> - Respect residency rules (only allow regions that are permitted).
+> - Fallback to another model if one is unavailable.
 
 **Q23.** 🔴 Design provisioned throughput versus on-demand strategy for Bedrock with a spiky workload. Show the break-even math.
 
+<!-- answer -->
+> **Answer:** Example: provisioned throughput costs $20,000/month for capacity X. On-demand costs $10 per million tokens.
+>
+> Break-even = 20,000 ÷ 10 = **2,000M tokens/month** of steady use.
+>
+> For spiky workloads, provision only for the baseline (for example 60% of average) and use on-demand for peaks.
+
 **Q24.** 🟡 Design guardrails configuration in Bedrock and identify what you still need to build yourself.
+
+<!-- answer -->
+> **Answer:** Bedrock Guardrails can configure: content filters, denied topics, word filters, PII redaction, and grounding checks.
+>
+> You still need to build: per-user authorization, prompt-injection defense in your architecture (tool permissions, approvals), business rule checks, audit trails, and evaluation.
 
 **Q25.** 🔴 Design an architecture using Bedrock Knowledge Bases, and state when you would outgrow it and build custom RAG.
 
+<!-- answer -->
+> **Answer:** Bedrock Knowledge Bases: managed ingestion, chunking, embedding, and retrieval from S3 and other sources.
+>
+> Outgrow it when you need: custom chunking per document type, complex permission filtering, custom reranking, very large scale or tight latency control, or special pipelines (tables, code).
+
 **Q26.** 🟡 Design model access governance in Bedrock across 30 accounts.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use AWS Organizations and **Service Control Policies** to allow only approved models.
+> - Grant model access per account through IAM policies.
+> - Central logging with CloudTrail.
+> - Provide a shared gateway account for model access.
+> - Regular reviews of which accounts use which models.
+
 **Q27.** 🔴 Design a Bedrock-based system where model choice is dynamic per request, with cost and quality routing.
+
+<!-- answer -->
+> **Answer:**
+>
+> - A router picks the model per request based on task type and difficulty.
+> - Use Bedrock's unified API to call different models.
+> - Track cost and quality per model.
+> - Fall back to stronger models when quality checks fail.
+> - Or use Bedrock's built-in prompt routing where it fits.
 
 ## 13.5 Vertex AI (Q28–Q33)
 
 **Q28.** 🟢 Design an enterprise assistant on Vertex AI. What are the managed components and the custom ones?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Managed:** Gemini models, Vertex AI Search (grounding), Vector Search, Agent Builder, evaluation services, Model Garden.
+> - **Custom:** permissions logic, prompts, business tools/APIs, UI, special ingestion pipelines, and monitoring dashboards.
+
 **Q29.** 🟡 Design grounding with Vertex AI Search versus a custom retrieval pipeline. Give the decision criteria.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Vertex AI Search:** fast to set up, managed connectors, good quality out of the box.
+> - **Custom pipeline:** full control over chunking, ranking, permissions, and data types.
+>
+> Choose Vertex AI Search for standard document search with supported sources. Choose custom when you need special data handling, complex permissions, or control over ranking.
 
 **Q30.** 🔴 Design a Vertex-based agent platform with per-tenant isolation and quota management.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Separate projects or namespaces per tenant for isolation.
+> - Tenant ID in every request and every data store.
+> - Per-tenant quotas and rate limits in your gateway.
+> - Per-tenant service accounts.
+> - Monitoring per tenant.
+
 **Q31.** 🟡 Design model versioning and endpoint management in Vertex for a system with 6 models in production.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use the **Vertex Model Registry** to track versions.
+> - Deploy each model to an **endpoint**; use traffic splitting for canaries.
+> - Pin versions in config.
+> - Keep previous versions deployed for rollback.
+> - Document each model's owner and use.
 
 **Q32.** 🔴 Design batch prediction pipelines in Vertex for 10M documents with cost and SLA targets.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use **Vertex batch prediction** jobs with inputs in Cloud Storage or BigQuery.
+> - Split into shards and run in parallel.
+> - Batch pricing is cheaper than online.
+> - Monitor job progress; retry failed shards.
+> - Schedule with enough time before the SLA.
+
 **Q33.** 🟡 Design monitoring and evaluation integration in the Vertex ecosystem.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use Vertex AI evaluation services for model and prompt evals.
+> - Cloud Logging and Monitoring for metrics.
+> - Export logs to BigQuery for analysis.
+> - Add LLM-specific tracing and evaluation dashboards.
+> - Alert on quality and cost changes.
 
 ## 13.6 Azure OpenAI (Q34–Q39)
 
 **Q34.** 🟢 Design deployment topology for Azure OpenAI across regions with capacity constraints.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Deploy Azure OpenAI in several regions where models and capacity are available.
+> - Use a gateway (for example API Management) to load-balance between deployments.
+> - Use PTUs in the main region, pay-as-you-go in others for overflow.
+> - Respect residency rules per user.
+
 **Q35.** 🟡 Design PTU allocation across 20 internal teams with a fairness policy and burst handling.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Give each team a **guaranteed share** of PTU capacity based on its needs and budget.
+> - Unused capacity can be borrowed by others.
+> - Burst traffic goes to pay-as-you-go deployments.
+> - Rate limits per team at the gateway.
+> - Review usage monthly and rebalance.
 
 **Q36.** 🔴 Design a fallback architecture when your PTU deployment is saturated and pay-as-you-go has different rate limits.
 
+<!-- answer -->
+> **Answer:**
+>
+> - When PTU returns 429 (full), the gateway routes to **pay-as-you-go** deployments.
+> - PAYG has different limits, so track them separately.
+> - Use queuing for non-urgent requests.
+> - Monitor spillover rate; buy more PTUs if it stays high.
+
 **Q37.** 🟡 Design content-filtering configuration and the appeals path for false positives.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Configure Azure content filters per deployment (severity levels for each category).
+> - Log blocked requests (without sensitive content).
+> - **Appeals path:** users report wrong blocks; the team reviews; adjust filter settings or apply for modified filtering from Microsoft if allowed.
+> - Track false-positive rates.
 
 **Q38.** 🔴 Design an architecture meeting a data-residency requirement where prompts must never leave Germany.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use Azure OpenAI deployments in **Germany** regions only (for example Germany West Central), with "regional" deployment types (not global).
+> - All storage, search, and logs in Germany.
+> - Azure Policy to block other regions.
+> - Private networking.
+> - Contract terms confirming data stays in Germany, and check if abuse monitoring stores data.
+
 **Q39.** 🟡 Design model-version pinning and the upgrade process when Microsoft retires a version.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Pin specific model versions in deployments.
+> - Track Microsoft's retirement schedule.
+> - Before retirement, test the new version with your eval suite.
+> - Deploy the new version side by side, canary, then switch.
+> - Plan updates well before the retirement date.
 
 ## 13.7 Multi-Cloud AI (Q40–Q46)
 
 **Q40.** 🟡 Design a multi-cloud AI architecture. What is the actual business driver, and is it worth the cost?
 
+<!-- answer -->
+> **Answer:** Real business drivers: regulatory or customer demands, avoiding single-vendor risk, using the best AI model from each cloud, or a merger.
+>
+> Cost: more complexity, duplicated skills and tools, data transfer fees, harder security.
+>
+> Often it is **not worth it** for most companies. A good compromise: one main cloud + access to other providers' models through APIs.
+
 **Q41.** 🔴 Design a provider-abstraction layer that supports Bedrock, Azure OpenAI, and Vertex without lowest-common-denominator features.
+
+<!-- answer -->
+> **Answer:**
+>
+> - One common interface for basic operations (chat, embeddings, tools).
+> - Adapters per provider that translate requests.
+> - Allow provider-specific options through an extension field.
+> - Feature flags show which features are supported where.
+> - Test every adapter with the same test suite.
 
 **Q42.** 🟡 Design data-plane placement in multi-cloud: where do embeddings live if inference is elsewhere?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep embeddings and the vector index **close to the data** and the retrieval service, in the main cloud.
+> - Send only the selected chunks to the inference provider.
+> - Avoid moving large indexes across clouds (data transfer cost and latency).
+
 **Q43.** 🔴 Design failover from one cloud's AI service to another's, including the quality-difference problem.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep the backup cloud's model ready and tested.
+> - Health checks detect the outage; the gateway routes traffic to the backup.
+> - Use prompts tuned for the backup model.
+> - Accept and monitor a possible quality drop; tell users if needed.
+> - Test failover regularly.
 
 **Q44.** 🟡 Design cost comparison across three clouds for an identical workload. What makes this comparison hard?
 
+<!-- answer -->
+> **Answer:** Compare total cost: model tokens, compute, storage, networking, and support.
+>
+> Hard because:
+>
+> - Prices and units differ (tokens, characters, PTUs).
+> - Models differ in quality, so "same workload" is not equal.
+> - Discounts and commitments vary.
+> - Hidden costs: data transfer, operations, and staff skills.
+
 **Q45.** 🔴 Design the identity and secrets architecture spanning three clouds.
 
+<!-- answer -->
+> **Answer:**
+>
+> - One central identity provider (Entra ID or Okta) federated to all three clouds.
+> - Workload identity federation so services can access other clouds without long-lived keys.
+> - One central secrets manager (for example HashiCorp Vault), or each cloud's secrets manager with sync.
+> - Consistent naming and least privilege.
+
 **Q46.** 🟡 Argue against multi-cloud for a specific organization. What would change your mind?
+
+<!-- answer -->
+> **Answer:** Example: a mid-size company with one small platform team, all data in AWS, no regulatory need.
+>
+> Against multi-cloud: double the work, double the tools, more security risk, higher costs, and slower delivery — just to avoid a rare outage that multi-region can also handle.
+>
+> What would change my mind: a regulator or major customer requires it, a key AI model is only available on another cloud, or a long single-cloud outage would cost more than running two clouds.
 
 ## 13.8 Networking (Q47–Q51)
 
 **Q47.** 🟢 Design network architecture for AI workloads: private endpoints, egress control, and DNS.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Private endpoints** to reach AI and data services.
+> - **Egress control:** all outbound traffic goes through a firewall or proxy with an allowlist.
+> - **DNS:** private DNS zones for private endpoints; block unknown domains.
+> - Separate subnets for AI workloads.
+
 **Q48.** 🟡 Design connectivity from on-prem data centers to cloud AI services with predictable latency.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use dedicated connections (AWS Direct Connect, Azure ExpressRoute, Google Interconnect), not the internet.
+> - Choose the cloud region nearest the data center.
+> - Redundant connections for high availability.
+> - Monitor latency.
 
 **Q49.** 🔴 Design egress filtering that permits model API calls while blocking exfiltration paths.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Allow outbound traffic only to model API domains (FQDN allowlist) through a proxy.
+> - Use TLS inspection where allowed to check content.
+> - Block other destinations.
+> - Use DLP on outgoing traffic.
+> - Log and alert on blocked attempts.
+
 **Q50.** 🟡 Design data-transfer cost optimization for a pipeline moving 4TB/day between services.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Keep services that exchange lots of data in the same region and availability zone.
+> - Compress data.
+> - Avoid moving data across clouds and regions.
+> - Use private endpoints instead of NAT gateways (NAT has data processing fees).
+> - Only send needed data.
+
 **Q51.** 🔴 Design network architecture for a 3-region active-active AI platform including cross-region replication paths.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Each region has its own VPC/VNet with app, data, and AI subnets.
+> - Global load balancer sends users to the nearest healthy region.
+> - Private backbone links between regions for data replication (vector index, databases).
+> - Replication paths are encrypted and monitored.
+> - No public internet paths for internal data.
 
 ## 13.9 IAM (Q52–Q56)
 
 **Q52.** 🟢 Design IAM for an AI platform: human users, service accounts, and agent identities. Why are these three different?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Human users:** log in with SSO and MFA; permissions based on their job.
+> - **Service accounts:** for apps and pipelines; fixed, narrow permissions; no MFA but short-lived credentials.
+> - **Agent identities:** act for a user or for a task; need limited, temporary permissions, and their actions must be traced back to who started them.
+>
+> They differ in how they authenticate, how long they live, and how actions are audited.
+
 **Q53.** 🟡 Design least-privilege roles for an ingestion pipeline, a retrieval service, and an agent runtime.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Ingestion pipeline:** read source documents, write to the index. No query access to user data.
+> - **Retrieval service:** read the index only. Cannot write.
+> - **Agent runtime:** call the retrieval service and approved tools only, with the user's delegated token. No direct database access.
 
 **Q54.** 🔴 Design identity propagation so a downstream data service can enforce the *end user's* permissions, not the service's.
 
+<!-- answer -->
+> **Answer:**
+>
+> - The front end gets a user token from SSO.
+> - Each service passes the user's identity (signed token) along the chain.
+> - The final data service receives the user's identity (via token exchange) and applies the user's own permissions.
+> - Services never use their own broad access to fetch data for the user.
+
 **Q55.** 🟡 Design credential rotation and short-lived tokens across the AI stack.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use short-lived tokens everywhere (minutes to an hour).
+> - Use workload identity and IAM roles instead of static keys.
+> - Store remaining secrets in a vault with automatic rotation.
+> - Alert on any long-lived credential found.
+
 **Q56.** 🔴 Design IAM auditing that answers "which identity accessed this document through the AI system, when, and why."
+
+<!-- answer -->
+> **Answer:**
+>
+> - Log every document access through the AI system with: user ID, agent/session ID, document ID, time, and the request/purpose (the user question or task ID).
+> - Link logs with trace IDs.
+> - Store in a central, searchable audit log (SIEM).
+> - Allow queries like "who accessed document X in the last 90 days."
 
 ## 13.10 Cost Optimization (Q57–Q60)
 
 **Q57.** 🟡 Design a cloud AI cost model separating inference, storage, compute, and data transfer. Which usually surprises teams?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Inference:** model token costs.
+> - **Storage:** vector indexes, documents, logs.
+> - **Compute:** servers, containers, GPUs.
+> - **Data transfer:** moving data between regions, clouds, and to the internet.
+>
+> The usual surprise is **data transfer** (and NAT gateway fees) and **log storage** — they grow quietly.
+
 **Q58.** 🔴 Design a commitment strategy (reserved capacity, provisioned throughput, savings plans) for a workload growing 30% per quarter.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Commit only to the **current baseline**, not future growth (for example cover 60–70% of current steady use).
+> - Use shorter commitments (1 year) or flexible plans.
+> - Re-evaluate every quarter and add commitments as growth becomes stable.
+> - Keep on-demand for the rest.
 
 **Q59.** 🟡 Design tagging and chargeback so every dollar maps to a team and a feature.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Required tags on every resource: team, feature, environment, cost center.
+> - Enforce with policy (resources without tags are blocked).
+> - AI gateway tags each request with team and feature.
+> - Combine cloud billing data and gateway data in a cost dashboard.
+> - Monthly chargeback reports.
+
 **Q60.** 🔴 **Capstone:** Design a **cloud AI architecture** for a global enterprise: primary cloud with a secondary for resilience, 3 regions, EU residency, private networking, 60 consuming teams, per-team chargeback, 99.95% availability, and a $4M annual cloud budget. Justify every major service choice with a constraint.
+
+<!-- answer -->
+> **Answer:** **Primary cloud** (where most data and skills are) for all main services; **secondary cloud** for model failover only (keeps cost low).
+>
+> **3 regions:** two in North America/Asia, one in EU; EU stack is isolated for residency.
+>
+> **Private networking:** private endpoints, dedicated on-prem links, egress allowlists.
+>
+> **Services:** managed model service (enterprise terms, private access), managed search with hybrid and security filters (permission-aware RAG), managed Kubernetes for the gateway and orchestration (control and portability), managed databases with global replication (session state for 99.95%).
+>
+> **Chargeback:** gateway metering plus required tags.
+>
+> **Budget ($4M):** ~50% model inference, ~25% compute and storage, ~10% networking, ~15% observability and security tools; commitments for baseline load.
+>
+> Every choice ties to a constraint: residency, availability, cost, or the team's skills.
+
 # Domain 14 — AI Data Engineering (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
@@ -8749,115 +10227,549 @@
 
 **Q1.** 🟢 Design the stages of a document ingestion pipeline from source to searchable index. What is the contract between each stage?
 
+<!-- answer -->
+> **Answer:** Stages: **fetch → parse → clean → chunk → enrich (metadata, PII scan) → embed → index**.
+>
+> The contract between stages is a clear data format:
+>
+> - Fetch → parse: raw file + source ID + version + permissions.
+> - Parse → chunk: clean text with structure (headings, pages, tables).
+> - Chunk → embed: list of chunks with IDs, text, and metadata.
+> - Embed → index: chunks with vectors and model version.
+>
+> Each stage validates its input and writes its status, so failures are easy to find and retry.
+
 **Q2.** 🟡 Design a parsing layer for 14 file formats where 20% of PDFs are scanned images.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect the file type first (not just the extension).
+> - Use a parser per format (PDF, Word, PowerPoint, Excel, HTML, email, etc.).
+> - For PDFs, check if there is real text. If not (scanned), send to **OCR**.
+> - Use a layout-aware parser for tables and columns.
+> - Output one standard format (for example Markdown with page numbers).
+> - Track quality scores (OCR confidence) per document.
 
 **Q3.** 🔴 Design an ingestion pipeline processing 400K documents/day with per-stage retry, backpressure, and cost control.
 
+<!-- answer -->
+> **Answer:**
+>
+> - 400K/day ≈ 5 documents per second on average (plan for peaks).
+> - Use queues between stages, each with its own worker pool and autoscaling.
+> - Retries with backoff per stage; dead-letter queue after N failures.
+> - **Backpressure:** if embedding is slow, the queue grows and upstream slows down instead of crashing.
+> - **Cost control:** skip unchanged documents (hash check), use batch embedding, and set daily cost limits.
+
 **Q4.** 🟡 Design idempotency: the same document arrives 5 times through 3 paths. What is the identity key?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Identity key = **source system + source document ID** (stable across paths).
+> - Plus a **content hash** to know whether the content changed.
+> - If the same key and hash arrive again, skip the work.
+> - If the same content comes from a different system (a copy), detect it by hash and link it as a duplicate.
 
 **Q5.** 🔴 Design an ingestion pipeline where parsing quality varies and you must detect bad extraction automatically.
 
+<!-- answer -->
+> **Answer:** Automatic checks for bad extraction:
+>
+> - Very little text per page (likely a scanned page without OCR).
+> - Many strange characters or broken words.
+> - Low OCR confidence.
+> - Text language not matching expectations.
+> - Repeated lines (headers/footers everywhere).
+>
+> Failed documents go to a re-processing path (better parser or OCR) or to manual review.
+
 **Q6.** 🟡 Design the orchestration layer (Airflow, Dagster, Step Functions, or an event-driven design) and justify the choice.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Airflow/Dagster:** good for scheduled batch jobs with clear dependencies and backfills.
+> - **Step Functions:** good for AWS-native workflows with retries per item.
+> - **Event-driven (queues):** good for continuous, real-time ingestion.
+>
+> A common choice: **event-driven queues** for real-time document updates, plus **Dagster or Airflow** for scheduled jobs like backfills and reconciliation. Choose what your team already knows and operates well.
 
 **Q7.** 🔴 Design a backfill of 50M documents that must not starve the real-time ingestion path.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use a **separate queue** for backfill with lower priority.
+> - Limit backfill workers and its share of embedding rate limits (for example 30%).
+> - Real-time work always goes first.
+> - Run backfill more heavily at night.
+> - Track both queues separately.
+
 **Q8.** 🟡 Design the observability of an ingestion pipeline: what four metrics tell you it is healthy?
+
+<!-- answer -->
+> **Answer:** Four metrics:
+>
+> 1. **Freshness/lag:** time from source change to searchable.
+> 2. **Throughput:** documents processed per minute.
+> 3. **Error rate:** failures per stage.
+> 4. **Queue depth/age:** how much work is waiting and for how long.
 
 ## 14.2 Data Quality (Q9–Q16)
 
 **Q9.** 🟢 Define data quality for a RAG corpus. What are the five dimensions, and how do you measure each?
 
+<!-- answer -->
+> **Answer:** Five dimensions:
+>
+> 1. **Accuracy:** is the extracted text correct? (sample checks, OCR confidence)
+> 2. **Completeness:** are all documents and sections there? (compare counts with source)
+> 3. **Freshness:** is it up to date? (age vs. source)
+> 4. **Uniqueness:** no duplicates? (duplicate rate)
+> 5. **Validity:** correct metadata and format? (schema checks)
+
 **Q10.** 🟡 Design automated quality gates that reject a document before it pollutes the index.
+
+<!-- answer -->
+> **Answer:** Before indexing, reject or quarantine a document if:
+>
+> - Text is empty or too short.
+> - Extraction quality score is too low.
+> - Metadata is missing or invalid.
+> - It is a duplicate.
+> - It contains restricted PII that must not be indexed.
+> - Language or format is unsupported.
+>
+> Send rejects to a review queue with the reason.
 
 **Q11.** 🔴 Your corpus contains 9 versions of the same policy, three of them obsolete. Design detection and resolution.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Detect similar documents with near-duplicate detection (similar titles and content).
+> - Group them and compare dates and version numbers.
+> - Pick the current, official version (latest effective date, approved location).
+> - Mark older ones as superseded or remove them from default search.
+> - Notify document owners to clean up.
+
 **Q12.** 🟡 Design detection of empty, boilerplate-only, and near-duplicate chunks.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Empty:** check minimum length.
+> - **Boilerplate-only:** detect text that appears in many documents (headers, footers, legal footers) and remove it before chunking.
+> - **Near-duplicates:** use hashing (MinHash) or embedding similarity.
+> - Drop or merge such chunks.
 
 **Q13.** 🔴 Design a data-quality scorecard per source system and the process that drives owners to fix their data.
 
+<!-- answer -->
+> **Answer:** For each source system, score: parse success rate, duplicate rate, stale document rate, missing metadata rate, and documents linked to bad answers.
+>
+> - Publish a monthly scorecard to source owners.
+> - Highlight the worst issues with examples.
+> - Set targets and track improvement.
+> - Escalate persistent problems to leadership.
+
 **Q14.** 🟡 Design handling for documents where the extracted text is technically correct but semantically useless (a table dump, a nav bar).
+
+<!-- answer -->
+> **Answer:**
+>
+> - Detect useless text: navigation menus, long lists of numbers without labels, repeated menu items.
+> - Use HTML structure (remove `<nav>`, `<footer>`) and layout analysis.
+> - Score "information density" (real sentences vs. noise).
+> - For table dumps, rebuild them as proper tables with headers or skip them.
 
 **Q15.** 🔴 Design a quality feedback loop from bad answers back to the offending source document.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Every answer stores the chunk IDs used.
+> - When users mark an answer as wrong, look at the cited chunks.
+> - If a chunk is wrong or outdated, flag the source document.
+> - Send it to the document owner to fix.
+> - After the fix, re-index and re-test.
+
 **Q16.** 🟡 Design PII and sensitivity scanning as part of ingestion, and decide what happens on a hit.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Scan every document for PII and sensitive labels during ingestion.
+> - On a hit, based on policy: mask the PII, restrict access to the document (only certain groups), or do not index it at all.
+> - Log the finding (type and count, not the value).
+> - Notify the owner for highly sensitive finds.
 
 ## 14.3 Embedding Pipelines (Q17–Q25)
 
 **Q17.** 🟢 Design an embedding pipeline: batching, concurrency, retries, and cost control. What is the throughput bottleneck?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Group chunks into batches (for example 100 per request).
+> - Run several requests in parallel, within rate limits.
+> - Retry with backoff on errors.
+> - Skip unchanged chunks (hash).
+> - Track cost per job.
+>
+> The usual bottleneck is the **embedding API rate limit** (tokens per minute), not your compute.
+
 **Q18.** 🟡 Design the embedding job for 50M chunks with a 5-day deadline and a $60K budget. Show the math.
+
+<!-- answer -->
+> **Answer:**
+>
+> - 50M chunks in 5 days = 10M chunks/day ≈ **116 chunks per second**.
+> - If a chunk is ~500 tokens: 25 billion tokens total.
+> - At $0.02 per million tokens: about $500 (cheap model). At $0.13 per million: about $3,250. Both are well under $60K.
+> - So the real limit is **throughput**: make sure your rate limit allows ~58,000 tokens/second; if not, request higher limits, use multiple regions, or use batch APIs.
 
 **Q19.** 🔴 Design incremental embedding so only changed chunks are re-embedded, with content-hash-based change detection.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Store a hash of each chunk's text along with its vector.
+> - When a document changes, re-chunk it and compute new hashes.
+> - Only embed chunks with new hashes; reuse vectors for unchanged ones; delete removed chunks.
+
 **Q20.** 🟡 Design failure handling when the embedding API returns 429s for 20 minutes mid-job.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Slow down automatically (backoff) when you get 429s.
+> - Keep the job's progress saved, so nothing is lost.
+> - Pause and resume when limits reset.
+> - Optionally move some work to another region or account (if allowed).
+> - Alert if the delay threatens the deadline.
 
 **Q21.** 🔴 Design a dual-write period during an embedding model migration where both old and new indexes must serve traffic.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Build the new index with the new model while the old one serves traffic.
+> - New and changed documents are written to **both** indexes (dual write).
+> - Queries go to the old index until the new one is complete and tested.
+> - Switch gradually; keep the old one for rollback.
+> - Each query must use the matching embedding model for its index.
+
 **Q22.** 🟡 Design embedding cache reuse across documents with identical content in different systems.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Key the embedding cache by **content hash + model version**.
+> - Before embedding, check the cache. If found, reuse the vector.
+> - This saves cost when the same text appears in many places.
 
 **Q23.** 🔴 Design a self-hosted embedding service and compare its TCO against an API at 50M chunks/month.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **API:** pay per token; no ops work. At 50M chunks × 500 tokens = 25B tokens/month; at $0.02/M ≈ $500/month.
+> - **Self-hosted:** GPU servers (maybe $2,000–5,000/month) + engineering time.
+>
+> At this volume with cheap API prices, the **API is usually cheaper**. Self-hosting makes sense for data privacy, very high volume, or a special fine-tuned model.
+
 **Q24.** 🟡 Design validation that generated embeddings are correct — how do you detect a silently broken embedding job?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check vector shape (correct dimensions) and that values are not all zeros or NaN.
+> - Check that vector norms are in a normal range.
+> - Run test queries with known answers after each job (recall checks).
+> - Compare a sample of new vectors with re-embedded ones to confirm they match.
+> - Alert on unusual patterns.
+
 **Q25.** 🔴 Design embedding lineage: for any vector, identify the model, version, chunking config, and source revision that produced it.
+
+<!-- answer -->
+> **Answer:** Store with each vector:
+>
+> - Embedding model name and version.
+> - Chunking config version.
+> - Source document ID and version (revision).
+> - Pipeline run ID and time.
+>
+> Then any vector can be traced back to how it was made.
 
 ## 14.4 Streaming Data (Q26–Q32)
 
 **Q26.** 🟢 When does a RAG system need streaming ingestion rather than batch? Give the requirement that forces it.
 
+<!-- answer -->
+> **Answer:** When freshness requirements are short — for example **"changes must be searchable within minutes"** (prices, inventory, support tickets). Batch jobs run only every few hours, so they cannot meet that.
+
 **Q27.** 🟡 Design a Kafka-based pipeline feeding real-time document updates into a vector index.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Source systems publish changes to **Kafka** topics (via CDC or webhooks).
+> - A consumer group reads events, fetches/parses the document, chunks, embeds, and upserts to the vector index.
+> - Partition by document ID to keep order per document.
+> - Commit offsets after a successful write.
+> - Dead-letter topic for failures.
 
 **Q28.** 🔴 Design ordering guarantees when update and delete events for the same document race.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use the same partition key (document ID) so events for one document stay in order.
+> - Include a version number or timestamp on each event.
+> - Ignore events older than the latest applied version.
+> - Deletes create a "tombstone" so a late update does not bring the document back.
+
 **Q29.** 🟡 Design a streaming pipeline whose consumer is rate-limited by an embedding API 20× slower than the producer.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Kafka stores the backlog safely, so the producer is not blocked.
+> - Merge multiple updates to the same document (only process the latest version).
+> - Batch embedding calls to use the rate limit efficiently.
+> - Prioritize important documents.
+> - Scale out across more API capacity if possible.
 
 **Q30.** 🔴 Design exactly-once semantics for a streaming embedding pipeline where duplicates cost money and cause drift.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use document ID + version (or content hash) as an idempotency key.
+> - Before embedding, check if this key was already processed.
+> - Write the result and mark the key as done in one step (transaction) or use idempotent upserts.
+> - Then duplicate events do not cost extra or create duplicate vectors.
+
 **Q31.** 🟡 Design a streaming enrichment step that adds LLM-generated metadata without becoming the bottleneck.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Run the LLM enrichment as a **separate, parallel** consumer.
+> - Index the document right away without enrichment, then update metadata when enrichment finishes.
+> - Use a fast, cheap model and batching.
+> - Skip enrichment for low-value documents.
+
 **Q32.** 🔴 Design a streaming architecture for a real-time AI feature over a 200K-events/second firehose.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Do not send all 200K events/second to an LLM.
+> - First filter and aggregate with a stream processor (Flink, Kafka Streams): keep only important events or group them into windows.
+> - Use small, fast models or rules for scoring at high volume.
+> - Send only the small, important subset to the LLM.
+> - Scale with partitions and parallel consumers.
 
 ## 14.5 Batch Ingestion (Q33–Q38)
 
 **Q33.** 🟢 Design a nightly batch pipeline with a 4-hour window for 2M documents. What is the parallelism model?
 
+<!-- answer -->
+> **Answer:**
+>
+> - 2M documents in 4 hours ≈ 140 per second.
+> - Split documents into many partitions (for example by ID hash).
+> - Run many workers in parallel, each processing a partition.
+> - Respect embedding rate limits (use batch APIs if possible).
+> - Monitor progress to finish on time.
+
 **Q34.** 🟡 Design partitioning and parallelism so throughput scales linearly with workers.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Split data into many small, equal-sized partitions.
+> - Workers do not share state (no locks).
+> - Avoid a single shared bottleneck (one database writer, one API key).
+> - Scale external limits too (rate limits, index write capacity).
 
 **Q35.** 🔴 Design checkpointing and resume for a batch job that fails at 78% after 6 hours.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Save progress regularly (which partitions or items are done).
+> - On restart, skip completed work and continue from the checkpoint.
+> - Make each item idempotent so re-processing is safe.
+
 **Q36.** 🟡 Design cost optimization by using batch APIs and off-peak capacity. What is the SLA trade-off?
+
+<!-- answer -->
+> **Answer:**
+>
+> - Batch APIs are often ~50% cheaper but return results within hours (often up to 24h).
+> - Off-peak runs use spare capacity.
+> - Trade-off: you save money but results come later. Use for work that can wait (nightly jobs, backfills), not for real-time needs.
 
 **Q37.** 🔴 Design a hybrid pipeline where the same transformation logic serves batch and streaming paths.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Write the transformation (parse, chunk, enrich, embed) as a shared library.
+> - Streaming consumers call it per event.
+> - Batch jobs call it for many items.
+> - Same tests and same versions for both.
+
 **Q38.** 🟡 Design SLA monitoring and alerting for batch pipelines that only run once per day.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Alert if the job **did not start** on time.
+> - Alert if it **did not finish** by the deadline.
+> - Alert on high error rates or low output counts (for example fewer documents than usual).
+> - Track the trend of duration to catch slowdowns early.
 
 ## 14.6 Data Versioning (Q39–Q44)
 
 **Q39.** 🟢 Design versioning for documents, chunks, and embeddings. What does "version" mean at each level?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Document version:** each change in the source (revision number or modified time).
+> - **Chunk version:** depends on the document version + chunking config version.
+> - **Embedding version:** depends on the chunk text + embedding model version.
+>
+> Each level records which version of the level above it came from.
+
 **Q40.** 🟡 Design the ability to answer "what did the index contain on March 3rd?"
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keep a history of what was in the index: store `valid_from` and `valid_to` for each chunk, or take regular snapshots.
+> - To answer for March 3rd: filter chunks valid on that date, or restore that day's snapshot.
 
 **Q41.** 🔴 Design dataset versioning for evaluation sets with full lineage and reproducibility.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Store eval sets in versioned storage with IDs.
+> - Record where each example came from (source, date, labeler).
+> - Record which eval set version was used in each evaluation run.
+> - Never change a version — create a new one.
+
 **Q42.** 🟡 Design schema evolution for chunk metadata across 200M existing records.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Add new fields as optional with default values.
+> - New writes include the new fields.
+> - Run a background job to update old records in batches.
+> - Code must handle both old and new formats during the change.
+> - Remove old fields only after all records are updated.
 
 **Q43.** 🔴 Design a rollback of the index to a prior state after a bad ingestion run, without a full rebuild.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Tag every chunk with the ingestion run ID.
+> - Delete or deactivate all chunks from the bad run.
+> - Restore the previous versions of affected documents (from history or snapshots).
+> - Re-run ingestion for those documents with the fix.
+
 **Q44.** 🟡 Design lineage tracking that answers "which source document produced this sentence in the answer?"
+
+<!-- answer -->
+> **Answer:**
+>
+> - Every answer stores the chunk IDs it used (citations).
+> - Each chunk stores its source document ID, version, and position.
+> - So you can trace any sentence → its citation → chunk → source document page.
 
 ## 14.7 Vector Synchronization (Q45–Q50)
 
 **Q45.** 🟢 Design consistency between the source of truth and the vector index. What is your consistency model?
 
+<!-- answer -->
+> **Answer:** Use **eventual consistency** with a time limit: the index may lag the source by a few minutes, but never more than the freshness SLA.
+>
+> - For security (permissions, deletes), enforce faster updates and check at query time.
+> - Monitor lag.
+
 **Q46.** 🟡 Design reconciliation that detects and repairs drift between the document store and the vector store.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Regularly compare IDs and versions between the document store and vector store.
+> - Find: missing documents, extra (deleted) documents, and wrong versions.
+> - Fix automatically: re-index missing or old ones, delete extras.
+> - Report drift numbers.
 
 **Q47.** 🔴 Design synchronization across 3 regional vector indexes with a 15-minute RPO.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Write changes to a central change log (stream).
+> - Each region applies changes from the log.
+> - Take regular snapshots and copy them to other regions.
+> - Monitor replication lag and alert above ~10 minutes.
+
 **Q48.** 🟡 Design deletion propagation so a deleted source document disappears from search within 5 minutes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Listen to delete events from sources (or detect deletes in frequent checks).
+> - Process deletes with **high priority** in a separate fast queue.
+> - Remove from the index and caches.
+> - At query time, check that documents still exist as extra safety.
+> - Monitor delete lag.
 
 **Q49.** 🔴 Design a sync architecture where 12 source systems with different change-detection capabilities feed one index.
 
+<!-- answer -->
+> **Answer:** For each source, pick the best available method:
+>
+> - **Webhooks/events** (best).
+> - **Change feeds or CDC.**
+> - **Delta queries** (modified since time X).
+> - **Full scans with hashing** (worst, for systems with nothing else).
+>
+> All methods produce the same standard "change event" into one pipeline, so the index logic is shared.
+
 **Q50.** 🔴 **Capstone:** Design the **complete data platform** behind an enterprise RAG system: 12 sources, 50M documents, mixed batch and streaming, quality gates, PII scanning, embedding pipeline with model-migration support, versioning and lineage, 3-region sync, a 15-minute freshness SLA, and a $500K annual budget. Include the team and ownership model.
+
+<!-- answer -->
+> **Answer:** **Sources:** 12 connectors, each using its best change-detection method, producing standard change events.
+>
+> **Pipeline:** Kafka for streaming updates + an orchestrator (Dagster/Airflow) for batch and backfills; shared processing library.
+>
+> **Quality gates:** extraction checks, duplicate detection, metadata validation, PII scanning with mask/restrict/skip rules.
+>
+> **Embedding:** batched, hash-based incremental updates; dual indexes during model migrations.
+>
+> **Versioning and lineage:** document, chunk, and embedding versions recorded on every vector.
+>
+> **3-region sync:** change log replication + snapshots; deletes prioritized.
+>
+> **Freshness (15 min):** event-driven updates with priority queues and lag alerts.
+>
+> **Budget ($500K/year):** compute and storage ~50%, embedding and LLM enrichment ~20%, tools and monitoring ~10%, reserve ~20%.
+>
+> **Team:** a data platform team owns the pipeline; source system owners own data quality (with scorecards); the search team owns the index.
+
 # Domain 15 — AI Leadership (40 Questions)
 
 > **Difficulty legend:** 🟡 Intermediate · 🔴 Senior/Staff/Executive
@@ -8869,95 +10781,471 @@
 
 **Q1.** 🟡 The CEO says "we need an AI strategy." Design your first 90 days. What do you deliver, and in what order?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Days 1–30 (listen and learn):** meet business leaders, list current AI efforts and spending, find pain points, check data readiness and risks.
+> - **Days 31–60 (choose):** pick 3–5 high-value use cases, write basic AI usage rules (what's allowed), choose a model provider and simple platform approach.
+> - **Days 61–90 (deliver):** launch 1–2 quick pilots with clear success metrics, present a one-page strategy and 12-month roadmap with budget to the CEO.
+>
+> Order matters: understand → decide → show early results.
+
 **Q2.** 🔴 Design the portfolio framework that decides which 6 of 40 proposed AI use cases get funded this year.
+
+<!-- answer -->
+> **Answer:** Score every use case on:
+>
+> - **Value:** money saved or earned, strategic importance.
+> - **Feasibility:** data available, technical difficulty, team ready.
+> - **Risk:** legal, safety, reputation.
+> - **Time to value:** months to results.
+> - **Reuse:** does it build shared capabilities?
+>
+> Plot value vs. feasibility. Fund the top 6 with a mix: some quick wins and a couple of bigger bets. Each must have an owner and a success metric.
 
 **Q3.** 🟡 Design the criteria that separate an AI use case from a use case that should be a rules engine or a report.
 
+<!-- answer -->
+> **Answer:** Use AI when:
+>
+> - Inputs are messy (free text, documents, images, conversations).
+> - Rules would be too many or keep changing.
+> - Some errors are acceptable or can be reviewed.
+>
+> Use a rules engine when logic is clear and must be exact (tax rules, eligibility). Use a report when people just need data shown. If you can write down all the rules, you probably do not need AI.
+
 **Q4.** 🔴 Your company is 18 months behind competitors on AI. Design the catch-up plan and say explicitly what you will not do.
+
+<!-- answer -->
+> **Answer:** Plan:
+>
+> - Buy proven tools for common needs (coding assistant, office copilot) — fast wins.
+> - Build a small shared platform (gateway, RAG) quickly.
+> - Focus on 2–3 use cases where you have unique data or customers.
+> - Train people widely.
+>
+> What you will **not** do: train your own foundation model, chase every new trend, launch 30 pilots at once, or build what you can buy.
 
 **Q5.** 🟡 Design the platform-versus-point-solution strategy. When does building a shared platform pay back?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Point solutions:** fast for one use case, but each team rebuilds the same things (security, logging, retrieval).
+> - **Platform:** shared building blocks; slower at first but faster later.
+>
+> A platform pays back when you have **3 or more** use cases that need the same capabilities (gateway, RAG, evaluation), usually within 12–18 months. Start with 1–2 real use cases and build the platform from what they need.
+
 **Q6.** 🔴 Design an AI strategy resilient to model providers changing pricing, capability, or terms twice a year.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Use an **AI gateway** so apps are not tied to one provider.
+> - Keep prompts and evaluations portable and tested on more than one model.
+> - Avoid deep lock-in to a single provider's special features unless the value is high.
+> - Negotiate contracts with price protection and exit terms.
+> - Review providers twice a year.
+
 **Q7.** 🟡 Design the narrative that explains AI investment to a skeptical board after a failed pilot.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Be honest: explain what failed and why (wrong use case, poor data, unclear goals).
+> - Show what was learned and what changed.
+> - Present a smaller, clearer plan with measurable goals and checkpoints.
+> - Show competitor activity and the risk of doing nothing.
+> - Ask for staged funding tied to results.
 
 ## 15.2 Team Organization (Q8–Q14)
 
 **Q8.** 🟡 Design the org structure for AI in a 3,000-person engineering organization. Centralized, embedded, or hybrid?
 
+<!-- answer -->
+> **Answer:** **Hybrid** is usually best:
+>
+> - A **central AI platform team** builds shared tools, standards, and safety.
+> - **AI engineers embedded** in product teams build features.
+> - A **center of excellence** shares knowledge and best practices.
+>
+> Fully central becomes a bottleneck; fully embedded leads to chaos and duplication.
+
 **Q9.** 🔴 Design the platform team's charter and the interface contract with 12 product teams.
+
+<!-- answer -->
+> **Answer:** **Charter:** provide a secure, reliable, cost-effective platform (gateway, RAG, evaluation, observability) so product teams can ship AI features faster.
+>
+> **Interface contract:**
+>
+> - Platform provides: APIs, SDKs, docs, SLAs, support hours, roadmap.
+> - Product teams: use the platform, follow standards, own their features and quality.
+> - Shared: quarterly planning and feedback.
 
 **Q10.** 🟡 Define the roles you actually need: AI engineer, ML engineer, data engineer, evaluation specialist, prompt engineer. Which of these is not a real role in your org, and why?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **AI engineer:** builds apps with LLMs — real and needed.
+> - **ML engineer:** trains and serves models — needed if you fine-tune or self-host.
+> - **Data engineer:** builds data pipelines — needed.
+> - **Evaluation specialist:** builds tests and quality measures — very valuable.
+> - **Prompt engineer:** usually **not a separate role** — writing prompts is a skill that AI engineers and domain experts share, not a full-time job by itself.
+
 **Q11.** 🔴 Design the hiring plan for a 14-person AI platform team, sequenced by dependency.
+
+<!-- answer -->
+> **Answer:** Order by what is needed first:
+>
+> 1. **Lead/architect** (1).
+> 2. **Platform/backend engineers** for the gateway and infrastructure (3).
+> 3. **AI engineers** for RAG and agents (3).
+> 4. **Data engineers** for ingestion (2).
+> 5. **Evaluation/quality engineer** (1–2).
+> 6. **SRE/observability** (1).
+> 7. **Security engineer** (1).
+> 8. **Product manager** (1).
 
 **Q12.** 🟡 Design the upskilling program that turns 200 backend engineers into people who can safely ship AI features.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Basics course:** how LLMs work, prompts, RAG, agents (a few hours).
+> - **Hands-on labs:** build a small feature using the company platform.
+> - **Safety training:** data rules, prompt injection, evaluation.
+> - **Certification:** pass a practical test before shipping to production.
+> - **Support:** mentors, office hours, internal community, example code.
+
 **Q13.** 🔴 Design the operating model where a central team owns safety and standards but does not become a bottleneck.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Turn standards into **automated tools** (gateway rules, CI checks, templates) instead of manual reviews.
+> - Self-service for low-risk projects.
+> - Central team reviews only high-risk launches.
+> - Publish clear guidelines and review times.
+> - Embed "AI champions" in teams who know the standards.
+
 **Q14.** 🟡 Design on-call and ownership for AI systems where "quality degraded" is not a pageable error in the traditional sense.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Each AI feature has a clear owner team.
+> - Page on clear failures: errors, outages, latency, cost spikes.
+> - Quality drops create **tickets** or daytime alerts, unless severe (then page).
+> - Track quality SLOs and review them weekly.
+> - Platform team owns the platform; product teams own their features' quality.
 
 ## 15.3 Vendor Selection (Q15–Q20)
 
 **Q15.** 🟡 Design the evaluation process for choosing a primary model provider. What are the weighted criteria?
 
+<!-- answer -->
+> **Answer:** Example weights:
+>
+> - **Quality on our tasks:** 30%
+> - **Security, privacy, and compliance:** 20%
+> - **Cost:** 15%
+> - **Reliability and capacity:** 15%
+> - **Features (tools, long context, multimodal):** 10%
+> - **Vendor support, roadmap, and stability:** 10%
+>
+> Test on your own data; compliance failures disqualify.
+
 **Q16.** 🔴 Design a contract and architecture that limits switching costs when a provider raises prices 40%.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Contract:** price caps or notice periods, volume discounts, exit rights, no long lock-in.
+> - **Architecture:** gateway abstraction, prompts tested on other models, evaluations that work with any model, no dependence on one vendor's special storage.
+> - Keep a second provider ready so switching takes weeks, not months.
 
 **Q17.** 🟡 Design the vendor evaluation for an AI observability platform. Build, buy, or open source?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Build:** full control, but costly and slow to keep up.
+> - **Buy:** fast, many features; check cost at scale, data residency, and lock-in.
+> - **Open source:** flexible, cheaper licenses, but you run it.
+>
+> Usually: **buy or open source**, because observability is not your core business. Evaluate on: features (tracing, evaluation, cost), security, cost at your volume, and integration with your stack.
+
 **Q18.** 🔴 Design the vendor risk assessment for an AI startup that may not exist in two years but has the best product.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Check financial health, funding, and customers.
+> - Require data export and source code escrow if possible.
+> - Keep your data and prompts in formats you control.
+> - Use an abstraction layer so you can replace them.
+> - Limit how deep they are in critical systems.
+> - Have a backup plan and review it yearly.
 
 **Q19.** 🟡 Design the POC process that produces a real decision in 6 weeks rather than an inconclusive demo.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Define **success criteria before starting** (for example "80% accuracy on our test set, under $X per request").
+> - Use real data and real users.
+> - Fix scope: one use case.
+> - Weekly checkpoints.
+> - At week 6, make a clear go / no-go decision based on the criteria.
+
 **Q20.** 🔴 Design a multi-vendor strategy and quantify what redundancy actually costs you annually.
+
+<!-- answer -->
+> **Answer:** Costs of redundancy:
+>
+> - Engineering time to support and test two providers (for example 0.5–1 engineer ≈ $100–200K/year).
+> - Lost volume discounts from splitting spend.
+> - Extra testing and evaluation costs.
+>
+> Compare with the cost of an outage or price increase. If an outage day costs $500K, the redundancy is worth it.
 
 ## 15.4 Build vs Buy (Q21–Q26)
 
 **Q21.** 🟡 Design the build-vs-buy framework for AI capabilities. What are the four questions that decide it?
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Is this capability **core to our competitive advantage**?
+> 2. Does a product exist that meets **most of our needs**?
+> 3. Do we have the **skills and people** to build and maintain it?
+> 4. What is the **total cost over 3 years** (build + run vs. license)?
+>
+> If it's not core and a good product exists → buy.
+
 **Q22.** 🔴 Should you build your own RAG platform or buy one? Answer for a 500-person company and for a 50,000-person company, and explain what changes.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **500-person company:** **buy**. Small team, limited budget, standard needs. Use a managed RAG product or cloud service.
+> - **50,000-person company:** often **build on top of managed components** (or a hybrid), because of complex permissions, many data sources, scale, cost at volume, and custom needs.
+>
+> What changes: scale, complexity, budget, and the value of control.
 
 **Q23.** 🟡 A vendor covers 80% of requirements. Design the analysis for the remaining 20%.
 
+<!-- answer -->
+> **Answer:** For the missing 20%:
+>
+> - How important is each missing requirement? (must-have vs. nice-to-have)
+> - Can the vendor add it (roadmap, contract commitment)?
+> - Can we build it around the product (extensions, APIs)?
+> - What does it cost to work around it?
+>
+> If the missing parts are must-haves with no workaround, the vendor may not fit.
+
 **Q24.** 🔴 Design the exit strategy for a bought platform before you sign the contract.
+
+<!-- answer -->
+> **Answer:** Before signing:
+>
+> - Make sure you can **export all data** (documents, configs, logs) in standard formats.
+> - Keep your own copies of prompts and evaluation sets.
+> - Use an abstraction layer.
+> - Contract terms: exit assistance, data deletion, reasonable notice periods.
+> - Know your backup option.
 
 **Q25.** 🟡 Design the decision for AI observability, evaluation, vector database, and gateway individually. Which one do you most likely build?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Observability:** buy or open source.
+> - **Evaluation:** mix — buy tools, but build your own datasets and judges.
+> - **Vector database:** buy/managed.
+> - **Gateway:** buy or open source, often extended.
+>
+> The one you most likely **build** (at least partly) is **evaluation**, because your test data and quality criteria are specific to your business.
+
 **Q26.** 🔴 Your team built a custom platform and a commercial product has since surpassed it. Design the migration decision and the sunk-cost conversation.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Compare honestly: features, cost, maintenance, and future.
+> - Ignore money already spent (sunk cost) — focus on future costs and benefits.
+> - Plan a gradual migration with low risk.
+> - Thank the team; their knowledge helps choose and integrate the new product.
+> - Move the team to higher-value work.
 
 ## 15.5 ROI (Q27–Q31)
 
 **Q27.** 🟡 Design the ROI model for an AI customer-support assistant. What are the inputs, and which one is the most contested?
 
+<!-- answer -->
+> **Answer:** Inputs:
+>
+> - Number of tickets.
+> - Share the AI can handle (deflection rate).
+> - Cost per human-handled ticket.
+> - AI cost per ticket.
+> - Build and run costs.
+> - Effect on customer satisfaction.
+>
+> The most contested input is the **deflection rate** — how many tickets are truly solved by AI without coming back.
+
 **Q28.** 🔴 Design measurement of productivity gains from an AI coding assistant that survives CFO scrutiny.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Run a controlled study: compare teams with and without the tool (or before/after).
+> - Measure real outputs: cycle time, pull requests merged, bugs, review time — not just "lines of code."
+> - Use surveys too, but do not rely only on them.
+> - Convert time saved into money conservatively.
 
 **Q29.** 🟡 Design attribution for an AI feature where the benefit is diffuse (better decisions, faster onboarding).
 
+<!-- answer -->
+> **Answer:**
+>
+> - Find measurable proxies: time to first contribution for new hires, time spent searching, decision speed.
+> - Compare groups with and without the feature.
+> - Use surveys for perceived value.
+> - Report ranges, not exact claims.
+
 **Q30.** 🔴 An AI initiative cost $3M and shows no measurable ROI. Design the recommendation and the evidence behind it.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check if the problem is measurement (benefits exist but are not measured) or real failure.
+> - Look at usage data, user feedback, and quality metrics.
+> - Recommend: fix and measure for one more quarter with clear targets, refocus on a narrower use case, or stop.
+> - Use evidence: usage numbers, costs, and comparison with goals.
+
 **Q31.** 🟡 Design leading indicators of AI value that report before financial results do.
+
+<!-- answer -->
+> **Answer:** Leading indicators:
+>
+> - Active users and usage growth.
+> - Task completion rate.
+> - Time saved per task.
+> - User satisfaction.
+> - Number of processes automated.
+> - Quality scores.
+>
+> These show progress before financial results appear.
 
 ## 15.6 Budget Planning (Q32–Q36)
 
 **Q32.** 🟡 Design the annual AI budget for a company of 10,000: infrastructure, licenses, inference, and people. What is the largest line?
 
+<!-- answer -->
+> **Answer:** Example for 10,000 people (about $10–15M):
+>
+> - **People** (AI platform and engineering teams): the largest line, often 40–50%.
+> - **Licenses** (copilots, tools): 20–30%.
+> - **Inference** (model usage): 15–25%.
+> - **Infrastructure**: 10%.
+>
+> People are usually the largest line.
+
 **Q33.** 🔴 Design a budget model where inference cost scales with usage but your budget is fixed. What are the control mechanisms?
+
+<!-- answer -->
+> **Answer:** Controls:
+>
+> - Per-team budgets and quotas.
+> - Alerts and hard limits.
+> - Model routing to cheaper models.
+> - Caching and token optimization.
+> - Prioritize high-value use cases.
+> - Monthly review and reallocation.
 
 **Q34.** 🟡 Design chargeback versus showback for AI costs. Which drives better behavior?
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Showback:** show teams their costs, but do not charge them.
+> - **Chargeback:** teams actually pay from their budget.
+>
+> **Chargeback** drives better behavior (teams care about costs), but can discourage experimentation. A common approach: showback during pilots, chargeback in production.
+
 **Q35.** 🔴 Design the business case for a $4M AI platform investment with a defined payback period.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Cost:** $4M (build + 1–2 years of running).
+> - **Benefits:** list use cases with savings (for example faster support = $2M/year, developer productivity = $1.5M/year, avoided duplicate builds = $1M/year).
+> - **Payback:** $4M ÷ $4.5M per year ≈ about 11 months after benefits start.
+> - Include risks and a range (low/expected/high).
+
 **Q36.** 🟡 Your AI spend tripled unexpectedly. Design the response for this month and the structural fix for next quarter.
+
+<!-- answer -->
+> **Answer:** **This month:** find what grew (feature, team, model) from cost dashboards; stop waste (loops, bugs, unused jobs); set temporary limits.
+>
+> **Next quarter:** per-team budgets and alerts, chargeback, model routing, caching, cost reviews for new features, and forecasting.
 
 ## 15.7 Enterprise Roadmap (Q37–Q40)
 
 **Q37.** 🟡 Design an 18-month enterprise AI roadmap with quarterly milestones and explicit dependencies.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Q1:** governance basics, AI gateway, first 2 use cases (pilots).
+> - **Q2:** RAG platform, evaluation system, launch pilots to production.
+> - **Q3:** agents and tool integrations (depends on gateway and RAG), 3 more use cases.
+> - **Q4:** self-service platform, training program, scale to more teams.
+> - **Q5–Q6:** advanced automation, optimization, and expansion.
+>
+> Dependencies: gateway before everything; evaluation before scaling; governance before sensitive data.
+
 **Q38.** 🔴 Design a roadmap that stays valid when model capabilities change materially every six months. What is fixed and what is deliberately deferred?
+
+<!-- answer -->
+> **Answer:** **Fixed:** business goals, data foundations, governance, gateway, evaluation framework, and security.
+>
+> **Deferred:** specific model choices, specific agent frameworks, and features that depend on capabilities that may change.
+>
+> Review the roadmap every 6 months and re-evaluate model-dependent plans.
 
 **Q39.** 🟡 Design the sequencing: platform first, or use case first? Defend your answer with the failure mode of the alternative.
 
+<!-- answer -->
+> **Answer:** **Use case first, then platform** (built from real needs).
+>
+> - Platform-first failure mode: you build a big platform nobody uses because it doesn't match real needs.
+> - Use-case-only failure mode: every team builds its own tools, leading to duplication and risk.
+>
+> Best: start with 1–2 real use cases and build shared platform pieces as they need them.
+
 **Q40.** 🔴 **Capstone:** You are the new Head of AI at a 25,000-person enterprise with 14 disconnected AI pilots, no governance, $9M of uncoordinated spend, and an impatient board. Design the **12-month plan**: consolidation, platform strategy, org design, governance, budget, roadmap, and the three metrics you will be judged on.
+
+<!-- answer -->
+> **Answer:** **Months 1–2:** inventory all 14 pilots and $9M spend; rate each on value and risk; stop the weakest; set basic AI usage rules.
+>
+> **Consolidation:** keep the best 4–5 pilots; merge duplicates; move them onto one platform.
+>
+> **Platform:** AI gateway (one door for all models), shared RAG, evaluation, and observability — mostly bought or open source, extended.
+>
+> **Org:** hybrid model — central platform team, embedded AI engineers, governance council.
+>
+> **Governance:** risk tiers, fast intake, policy-as-code in the gateway.
+>
+> **Budget:** redirect the $9M: platform, top use cases, and training; chargeback to business units.
+>
+> **Roadmap:** quarterly releases with clear milestones.
+>
+> **Three metrics:** (1) measurable business value from AI (savings or revenue), (2) number of active users/production use cases, (3) AI cost per unit of value (spend efficiency).
+
 # Domain 16 — Scenario-Based System Design (150 Questions)
 
 > **The highest-value questions in the bank.** Each one is a 45-minute whiteboard interview.
