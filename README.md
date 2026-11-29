@@ -1,9 +1,233 @@
+<!-- toc -->
+# AI Systems Design — 1000+ Interview Questions with Answers
+
+<a id="contents"></a>
+
+## Table of Contents
+
+Every question has a simple-English **Answer** right below it. Click a topic to jump to it.
+
+- **[Domain 1 — LLM Fundamentals (50 Questions)](#domain-1)**
+  - [1.1 LLM Architecture (Q1–Q7)](#s1-1)
+  - [1.2 Tokens and Context Windows (Q8–Q14)](#s1-2)
+  - [1.3 Temperature vs Top-P and Sampling (Q15–Q19)](#s1-3)
+  - [1.4 Embeddings (Q20–Q26)](#s1-4)
+  - [1.5 Prompt Engineering Fundamentals (Q27–Q31)](#s1-5)
+  - [1.6 Structured Outputs (Q32–Q36)](#s1-6)
+  - [1.7 Function and Tool Calling (Q37–Q42)](#s1-7)
+  - [1.8 Model Selection (Q43–Q46)](#s1-8)
+  - [1.9 Fine-Tuning vs Prompting vs RAG (Q47–Q48)](#s1-9)
+  - [1.10 Cost Optimization (Q49–Q50)](#s1-10)
+- **[Domain 2 — RAG System Design (100 Questions)](#domain-2)**
+  - [2.1 Chunking Strategies (Q1–Q12)](#s2-1)
+  - [2.2 Semantic Search (Q13–Q22)](#s2-2)
+  - [2.3 Hybrid Search (Q23–Q32)](#s2-3)
+  - [2.4 Vector Databases (Q33–Q44)](#s2-4)
+  - [2.5 Metadata Filtering (Q45–Q54)](#s2-5)
+  - [2.6 Reranking (Q55–Q64)](#s2-6)
+  - [2.7 Knowledge Freshness (Q65–Q73)](#s2-7)
+  - [2.8 Incremental Indexing (Q74–Q82)](#s2-8)
+  - [2.9 Citation Generation (Q83–Q91)](#s2-9)
+  - [2.10 Hallucination Reduction (Q92–Q100)](#s2-10)
+- **[Domain 3 — Agentic AI Design (100 Questions)](#domain-3)**
+  - [3.1 Single-Agent vs Multi-Agent (Q1–Q11)](#s3-1)
+  - [3.2 Planner–Executor Patterns (Q12–Q22)](#s3-2)
+  - [3.3 Reflection Loops (Q23–Q32)](#s3-3)
+  - [3.4 Memory Management (Q33–Q44)](#s3-4)
+  - [3.5 Tool Orchestration (Q45–Q56)](#s3-5)
+  - [3.6 Human Approval and Oversight (Q57–Q66)](#s3-6)
+  - [3.7 Agent Communication (Q67–Q76)](#s3-7)
+  - [3.8 Workflow Coordination (Q77–Q85)](#s3-8)
+  - [3.9 Failure Recovery (Q86–Q93)](#s3-9)
+  - [3.10 Autonomous Execution (Q94–Q100)](#s3-10)
+- **[Domain 4 — Model Context Protocol / MCP (60 Questions)](#domain-4)**
+  - [4.1 MCP Servers (Q1–Q7)](#s4-1)
+  - [4.2 MCP Clients (Q8–Q13)](#s4-2)
+  - [4.3 Tool Discovery (Q14–Q20)](#s4-3)
+  - [4.4 Security (Q21–Q29)](#s4-4)
+  - [4.5 Authentication (Q30–Q36)](#s4-5)
+  - [4.6 Permissions (Q37–Q43)](#s4-6)
+  - [4.7 Remote MCP (Q44–Q49)](#s4-7)
+  - [4.8 Enterprise MCP (Q50–Q54)](#s4-8)
+  - [4.9 Custom Tools (Q55–Q57)](#s4-9)
+  - [4.10 Scaling MCP (Q58–Q60)](#s4-10)
+- **[Domain 5 — Prompt Engineering (50 Questions)](#domain-5)**
+  - [5.1 Role Prompting (Q1–Q5)](#s5-1)
+  - [5.2 Chain-of-Thought and Reasoning (Q6–Q11)](#s5-2)
+  - [5.3 XML and Structured Prompting (Q12–Q17)](#s5-3)
+  - [5.4 JSON and Structured Outputs (Q18–Q22)](#s5-4)
+  - [5.5 Prompt Templates (Q23–Q28)](#s5-5)
+  - [5.6 Prompt Injection Defense (Q29–Q35)](#s5-6)
+  - [5.7 Prompt Versioning (Q36–Q40)](#s5-7)
+  - [5.8 Dynamic Prompts (Q41–Q45)](#s5-8)
+  - [5.9 Context Engineering (Q46–Q50)](#s5-9)
+- **[Domain 6 — Enterprise AI Architecture (100 Questions)](#domain-6)**
+  - [6.1 AI Gateways (Q1–Q12)](#s6-1)
+  - [6.2 API Orchestration (Q13–Q22)](#s6-2)
+  - [6.3 Microservices (Q23–Q34)](#s6-3)
+  - [6.4 Event-Driven AI (Q35–Q45)](#s6-4)
+  - [6.5 Message Queues (Q46–Q54)](#s6-5)
+  - [6.6 AI Middleware (Q55–Q63)](#s6-6)
+  - [6.7 Multi-Region Deployment (Q64–Q73)](#s6-7)
+  - [6.8 High Availability (Q74–Q83)](#s6-8)
+  - [6.9 Disaster Recovery (Q84–Q91)](#s6-9)
+  - [6.10 Hybrid Cloud (Q92–Q100)](#s6-10)
+- **[Domain 7 — Security & Governance (80 Questions)](#domain-7)**
+  - [7.1 Prompt Injection (Q1–Q10)](#s7-1)
+  - [7.2 Data Leakage (Q11–Q19)](#s7-2)
+  - [7.3 Secrets Management (Q20–Q26)](#s7-3)
+  - [7.4 Authentication (Q27–Q33)](#s7-4)
+  - [7.5 Authorization (Q34–Q41)](#s7-5)
+  - [7.6 PII Masking (Q42–Q49)](#s7-6)
+  - [7.7 Compliance (Q50–Q58)](#s7-7)
+  - [7.8 Responsible AI (Q59–Q66)](#s7-8)
+  - [7.9 Risk Assessment (Q67–Q73)](#s7-9)
+  - [7.10 AI Governance (Q74–Q80)](#s7-10)
+- **[Domain 8 — Evaluation & Testing (70 Questions)](#domain-8)**
+  - [8.1 Golden Datasets (Q1–Q9)](#s8-1)
+  - [8.2 Regression Testing (Q10–Q18)](#s8-2)
+  - [8.3 LLM-as-a-Judge (Q19–Q28)](#s8-3)
+  - [8.4 Hallucination Metrics (Q29–Q36)](#s8-4)
+  - [8.5 Prompt Evaluation (Q37–Q43)](#s8-5)
+  - [8.6 Human Evaluation (Q44–Q50)](#s8-6)
+  - [8.7 Benchmarking (Q51–Q57)](#s8-7)
+  - [8.8 Continuous Testing (Q58–Q64)](#s8-8)
+  - [8.9 Accuracy Measurement (Q65–Q70)](#s8-9)
+- **[Domain 9 — AI Observability (50 Questions)](#domain-9)**
+  - [9.1 Tracing (Q1–Q8)](#s9-1)
+  - [9.2 Logging (Q9–Q15)](#s9-2)
+  - [9.3 Telemetry (Q16–Q22)](#s9-3)
+  - [9.4 Cost Monitoring (Q23–Q30)](#s9-4)
+  - [9.5 Latency (Q31–Q36)](#s9-5)
+  - [9.6 Token Usage (Q37–Q42)](#s9-6)
+  - [9.7 Failure Analysis (Q43–Q47)](#s9-7)
+  - [9.8 Production Dashboards (Q48–Q50)](#s9-8)
+- **[Domain 10 — Performance Optimization (60 Questions)](#domain-10)**
+  - [10.1 Caching (Q1–Q10)](#s10-1)
+  - [10.2 Context Compression (Q11–Q19)](#s10-2)
+  - [10.3 Parallel Tool Calls (Q20–Q27)](#s10-3)
+  - [10.4 Streaming (Q28–Q35)](#s10-4)
+  - [10.5 Rate Limits (Q36–Q42)](#s10-5)
+  - [10.6 Batching (Q43–Q49)](#s10-6)
+  - [10.7 Token Reduction (Q50–Q54)](#s10-7)
+  - [10.8 Latency Optimization (Q55–Q60)](#s10-8)
+- **[Domain 11 — Enterprise Integrations (60 Questions)](#domain-11)**
+  - [11.1 Salesforce (Q1–Q6)](#s11-1)
+  - [11.2 SAP (Q7–Q12)](#s11-2)
+  - [11.3 ServiceNow (Q13–Q18)](#s11-3)
+  - [11.4 Workday (Q19–Q23)](#s11-4)
+  - [11.5 Microsoft 365 (Q24–Q30)](#s11-5)
+  - [11.6 Google Workspace (Q31–Q35)](#s11-6)
+  - [11.7 Slack (Q36–Q40)](#s11-7)
+  - [11.8 Jira (Q41–Q45)](#s11-8)
+  - [11.9 REST APIs (Q46–Q53)](#s11-9)
+  - [11.10 GraphQL (Q54–Q60)](#s11-10)
+- **[Domain 12 — AI Deployment (50 Questions)](#domain-12)**
+  - [12.1 Kubernetes (Q1–Q8)](#s12-1)
+  - [12.2 Docker (Q9–Q14)](#s12-2)
+  - [12.3 Serverless (Q15–Q21)](#s12-3)
+  - [12.4 Blue/Green Deployment (Q22–Q27)](#s12-4)
+  - [12.5 Canary Releases (Q28–Q34)](#s12-5)
+  - [12.6 Feature Flags (Q35–Q40)](#s12-6)
+  - [12.7 Rollbacks (Q41–Q46)](#s12-7)
+  - [12.8 Multi-Region Deployment (Q47–Q50)](#s12-8)
+- **[Domain 13 — Cloud AI Architecture (60 Questions)](#domain-13)**
+  - [13.1 AWS (Q1–Q7)](#s13-1)
+  - [13.2 Azure (Q8–Q14)](#s13-2)
+  - [13.3 Google Cloud (Q15–Q20)](#s13-3)
+  - [13.4 Amazon Bedrock (Q21–Q27)](#s13-4)
+  - [13.5 Vertex AI (Q28–Q33)](#s13-5)
+  - [13.6 Azure OpenAI (Q34–Q39)](#s13-6)
+  - [13.7 Multi-Cloud AI (Q40–Q46)](#s13-7)
+  - [13.8 Networking (Q47–Q51)](#s13-8)
+  - [13.9 IAM (Q52–Q56)](#s13-9)
+  - [13.10 Cost Optimization (Q57–Q60)](#s13-10)
+- **[Domain 14 — AI Data Engineering (50 Questions)](#domain-14)**
+  - [14.1 ETL / Ingestion Pipelines (Q1–Q8)](#s14-1)
+  - [14.2 Data Quality (Q9–Q16)](#s14-2)
+  - [14.3 Embedding Pipelines (Q17–Q25)](#s14-3)
+  - [14.4 Streaming Data (Q26–Q32)](#s14-4)
+  - [14.5 Batch Ingestion (Q33–Q38)](#s14-5)
+  - [14.6 Data Versioning (Q39–Q44)](#s14-6)
+  - [14.7 Vector Synchronization (Q45–Q50)](#s14-7)
+- **[Domain 15 — AI Leadership (40 Questions)](#domain-15)**
+  - [15.1 AI Strategy (Q1–Q7)](#s15-1)
+  - [15.2 Team Organization (Q8–Q14)](#s15-2)
+  - [15.3 Vendor Selection (Q15–Q20)](#s15-3)
+  - [15.4 Build vs Buy (Q21–Q26)](#s15-4)
+  - [15.5 ROI (Q27–Q31)](#s15-5)
+  - [15.6 Budget Planning (Q32–Q36)](#s15-6)
+  - [15.7 Enterprise Roadmap (Q37–Q40)](#s15-7)
+- **[Domain 16 — Scenario-Based System Design (150 Questions)](#domain-16)**
+  - [16.1 Financial Services (Q1–Q15)](#s16-1)
+  - [16.2 Healthcare & Life Sciences (Q16–Q30)](#s16-2)
+  - [16.3 Legal & Compliance (Q31–Q40)](#s16-3)
+  - [16.4 Customer Support & Service (Q41–Q52)](#s16-4)
+  - [16.5 Enterprise Knowledge & Productivity (Q53–Q64)](#s16-5)
+  - [16.6 Software Engineering & DevOps (Q65–Q76)](#s16-6)
+  - [16.7 Sales, Marketing & CRM (Q77–Q88)](#s16-7)
+  - [16.8 HR & Talent (Q89–Q96)](#s16-8)
+  - [16.9 Retail & E-commerce (Q97–Q106)](#s16-9)
+  - [16.10 Manufacturing, Energy & Supply Chain (Q107–Q116)](#s16-10)
+  - [16.11 Travel, Hospitality & Transportation (Q117–Q124)](#s16-11)
+  - [16.12 Public Sector, Education & Nonprofit (Q125–Q134)](#s16-12)
+  - [16.13 Media, Content & Communications (Q135–Q142)](#s16-13)
+  - [16.14 Data, Analytics & Platform (Q143–Q150)](#s16-14)
+- **[Domain 17 — AI Failure Scenarios (40 Questions)](#domain-17)**
+  - [17.1 Vector Database Outage (Q1–Q5)](#s17-1)
+  - [17.2 LLM Provider Downtime (Q6–Q11)](#s17-2)
+  - [17.3 Token Overflow (Q12–Q16)](#s17-3)
+  - [17.4 Prompt Injection Attack (Q17–Q21)](#s17-4)
+  - [17.5 Hallucination Incidents (Q22–Q26)](#s17-5)
+  - [17.6 Rate Limits and Capacity (Q27–Q31)](#s17-6)
+  - [17.7 API and Integration Failures (Q32–Q36)](#s17-7)
+  - [17.8 Network and Latency (Q37–Q40)](#s17-8)
+- **[Domain 18 — Architecture Reviews (30 Questions)](#domain-18)**
+  - [Review 1 — Naive RAG Service](#review-1)
+  - [Review 2 — Permission-Blind Enterprise Assistant](#review-2)
+  - [Review 3 — Agent With Unbounded Loop](#review-3)
+  - [Review 4 — Synchronous Ingestion Pipeline](#review-4)
+  - [Review 5 — Gateway-less Multi-App Sprawl](#review-5)
+  - [Review 6 — Semantic Cache Without Isolation](#review-6)
+  - [Review 7 — Single-Region Everything](#review-7)
+  - [Review 8 — Fine-Tune-First Architecture](#review-8)
+  - [Review 9 — Chatty Multi-Agent Mesh](#review-9)
+  - [Review 10 — Logging Everything Forever](#review-10)
+  - [Review 11 — Retrieval Without Reranking](#review-11)
+  - [Review 12 — Batch Embedding at 3 a.m.](#review-12)
+  - [Review 13 — Tool-Heavy Agent With 300 Tools](#review-13)
+  - [Review 14 — Direct Database Access for the LLM](#review-14)
+  - [Review 15 — Streaming Behind a Buffering Proxy](#review-15)
+  - [Review 16 — Evaluation Only Before Launch](#review-16)
+  - [Review 17 — Shared Prompt in Application Code](#review-17)
+  - [Review 18 — MCP Server Without Auth Boundary](#review-18)
+  - [Review 19 — Cost-Blind Platform](#review-19)
+  - [Review 20 — Retrieval Over a Single Giant Chunk Size](#review-20)
+  - [Review 21 — Human Approval as a Blocking Modal](#review-21)
+  - [Review 22 — Multi-Tenant Index With Metadata-Only Isolation](#review-22)
+  - [Review 23 — Guardrails Only on Input](#review-23)
+  - [Review 24 — Agent Memory as an Unbounded Append Log](#review-24)
+  - [Review 25 — Model Router With No Fallback](#review-25)
+  - [Review 26 — Kubernetes Autoscaling on CPU](#review-26)
+  - [Review 27 — Data Pipeline Without Lineage](#review-27)
+  - [Review 28 — Public Chatbot Without Abuse Controls](#review-28)
+  - [Review 29 — Hybrid Cloud With a Chatty Boundary](#review-29)
+  - [Review 30 — The "Everything Works Until It Doesn't" Platform](#review-30)
+  - [How to Run This Section in the Course](#how-to-run)
+
+---
+<!-- /toc -->
+
+<a id="domain-1"></a>
+
 # Domain 1 — LLM Fundamentals (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Use:** Warm-up round for AI architect interviews. Every question should be answerable in 3–6 minutes with a diagram or a trade-off table.
 
 ---
+
+<a id="s1-1"></a>
 
 ## 1.1 LLM Architecture (Q1–Q7)
 
@@ -98,6 +322,8 @@
 > - **Security:** images can hide text with prompt injection, and may contain private data like faces or ID cards.
 > - **Testing:** your test sets now need images, charts, and scanned documents, not just text.
 
+<a id="s1-2"></a>
+
 ## 1.2 Tokens and Context Windows (Q8–Q14)
 
 **Q8.** 🟢 A customer complains that their 5,000-word document "doesn't fit" in a 8K-token context. Explain the token-to-word relationship and how it varies by language.
@@ -181,6 +407,8 @@
 >
 > This keeps the context small, cheap, and still makes sense at turn 40.
 
+<a id="s1-3"></a>
+
 ## 1.3 Temperature vs Top-P and Sampling (Q15–Q19)
 
 **Q15.** 🟢 Explain temperature and top-p to a QA lead who wants "consistent answers." What do you actually configure?
@@ -240,6 +468,8 @@
 > - **Single low-temperature call:** cheapest and fastest, good enough for most simple tasks.
 >
 > Simple model: if 5 calls lift accuracy from 85% to 90%, ask what one error costs. If a wrong answer is expensive (finance, compliance), 5x cost may be worth it. Otherwise use one call, and use voting only for hard or high-risk requests.
+
+<a id="s1-4"></a>
 
 ## 1.4 Embeddings (Q20–Q26)
 
@@ -323,6 +553,8 @@
 > - Optionally fine-tune the embedding model on domain pairs.
 > - Merge keyword and semantic results (for example with reciprocal rank fusion) and rerank.
 
+<a id="s1-5"></a>
+
 ## 1.5 Prompt Engineering Fundamentals (Q27–Q31)
 
 **Q27.** 🟢 What belongs in a system prompt versus a user message versus a tool description? Give the rule you would put in an engineering handbook.
@@ -381,6 +613,8 @@
 > 4. An engineer or owner reviews and approves it.
 > 5. Roll out to a small share of traffic first, with one-click rollback.
 > 6. Every change is logged: who, what, when, and why.
+
+<a id="s1-6"></a>
 
 ## 1.6 Structured Outputs (Q32–Q36)
 
@@ -441,6 +675,8 @@
 > - Run old and new versions side by side during a migration window.
 > - Run contract tests so each of the 8 consumers confirms it still works.
 > - Announce deprecations with dates and track which consumers still use old versions.
+
+<a id="s1-7"></a>
 
 ## 1.7 Function and Tool Calling (Q37–Q42)
 
@@ -518,6 +754,8 @@
 >
 > Test it: build a set of real user requests labeled with the correct tool and arguments. Run them before and after the description change and compare accuracy. Keep descriptions that improve the score.
 
+<a id="s1-8"></a>
+
 ## 1.8 Model Selection (Q43–Q46)
 
 **Q43.** 🟡 Build the decision framework you would use to choose a model for a new enterprise workload. What are the five axes, and which is the tiebreaker?
@@ -571,6 +809,8 @@
 >
 > Keep the old model pinned so you can roll back fast.
 
+<a id="s1-9"></a>
+
 ## 1.9 Fine-Tuning vs Prompting vs RAG (Q47–Q48)
 
 **Q47.** 🟡 Draw the decision tree: when do you use prompting, RAG, fine-tuning, or continued pretraining? Attach a cost and a time-to-value to each branch.
@@ -593,6 +833,8 @@
 > It **cannot** reliably teach facts that change (prices, policies), it may learn old or wrong answers from tickets, and it may leak customer data that is in the tickets.
 >
 > Cheaper experiment first: build a RAG system over a cleaned set of good past answers and the knowledge base, and use a few examples in the prompt. Test it on 200 real tickets. If quality is still short and the gap is about style, then fine-tune.
+
+<a id="s1-10"></a>
 
 ## 1.10 Cost Optimization (Q49–Q50)
 
@@ -623,12 +865,18 @@
 > - At 100%, a **hard stop** blocks or downgrades requests unless an approved exception exists.
 > - Monthly reports are sent to finance for chargeback.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-2"></a>
+
 # Domain 2 — RAG System Design (100 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** RAG is the most-asked AI architecture topic. Expect at least one question to escalate into a full whiteboard design with scale numbers.
 
 ---
+
+<a id="s2-1"></a>
 
 ## 2.1 Chunking Strategies (Q1–Q12)
 
@@ -769,6 +1017,8 @@
 > 4. Measure **recall@k** (did the answer chunk show up in the top k?), **MRR** (how high was it?), and the total tokens retrieved.
 > 5. Pick the strategy with better recall at equal or lower token cost.
 
+<a id="s2-2"></a>
+
 ## 2.2 Semantic Search (Q13–Q22)
 
 **Q13.** 🟢 Walk through a semantic search query end to end, naming every latency contributor from keystroke to first token.
@@ -897,6 +1147,8 @@
 > - Better: extract structured fields like `requires_manager_approval = true/false` and filter on them.
 > - Rewrite the query into a filter using an LLM: "approval_required = false."
 
+<a id="s2-3"></a>
+
 ## 2.3 Hybrid Search (Q23–Q32)
 
 **Q23.** 🟢 Explain BM25 and why it still beats embeddings on some queries. Give three query classes where it wins.
@@ -1009,6 +1261,8 @@
 > - A bug in fusion or filtering.
 >
 > Check real queries, latency, and look at examples where satisfaction dropped.
+
+<a id="s2-4"></a>
 
 ## 2.4 Vector Databases (Q33–Q44)
 
@@ -1145,6 +1399,8 @@
 >
 > Run a load test with your real data and filters before deciding. Use a separate Postgres instance for vectors.
 
+<a id="s2-5"></a>
+
 ## 2.5 Metadata Filtering (Q45–Q54)
 
 **Q45.** 🟢 Explain pre-filtering vs post-filtering. Show the failure mode of each with a concrete example.
@@ -1261,6 +1517,8 @@
 > - If names are already copied everywhere, run a background batch job to update the metadata (no re-embedding needed if text did not change).
 > - Listen to rename events from the source system.
 > - Keep an alias so old names still match during the change.
+
+<a id="s2-6"></a>
 
 ## 2.6 Reranking (Q55–Q64)
 
@@ -1384,6 +1642,8 @@
 >
 > If quality gains are clear and worth the cost, keep it.
 
+<a id="s2-7"></a>
+
 ## 2.7 Knowledge Freshness (Q65–Q73)
 
 **Q65.** 🟢 A policy changed this morning and the assistant is still citing the old one. Trace every place staleness can hide.
@@ -1491,6 +1751,8 @@
 > - Show the version and date in the answer and citation.
 > - Log these queries for audits.
 
+<a id="s2-8"></a>
+
 ## 2.8 Incremental Indexing (Q74–Q82)
 
 **Q74.** 🟢 Design an ingestion pipeline that is idempotent and safely re-runnable. What is the content identity key?
@@ -1593,6 +1855,8 @@
 > - Switch traffic using an **index alias** or a config change.
 > - Keep blue for some time for instant rollback.
 > - Plan for double storage (2.4TB) during the swap.
+
+<a id="s2-9"></a>
 
 ## 2.9 Citation Generation (Q83–Q91)
 
@@ -1697,6 +1961,8 @@
 > - Rate of unsupported claims by topic.
 >
 > Dashboard: monthly trends, breakdown by product and topic, a sample of failures, open incidents, and fixes. Measure with automatic checks plus a human-reviewed sample.
+
+<a id="s2-10"></a>
 
 ## 2.10 Hallucination Reduction (Q92–Q100)
 
@@ -1805,12 +2071,18 @@
 >
 > **Failures:** vector DB outage (fall back to keyword search), model outage (backup provider), stale data alerts, permission sync failures (fail closed — show less, never more).
 
+[↑ Back to contents](#contents)
+
+<a id="domain-3"></a>
+
 # Domain 3 — Agentic AI Design (100 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** The core tension in every agent question is *autonomy vs. control*. Strong answers always name where the loop terminates and who is accountable.
 
 ---
+
+<a id="s3-1"></a>
 
 ## 3.1 Single-Agent vs Multi-Agent (Q1–Q11)
 
@@ -1932,6 +2204,8 @@
 > - A kill switch for operators.
 >
 > When a limit is hit, stop, save progress, and show the user what was done, what is missing, and options: continue (with approval), narrow the request, or hand over to a human.
+
+<a id="s3-2"></a>
 
 ## 3.2 Planner–Executor Patterns (Q12–Q22)
 
@@ -2061,6 +2335,8 @@
 > - Re-validate cached plans before running.
 > - Invalidate when tools, permissions, or policies change.
 
+<a id="s3-3"></a>
+
 ## 3.3 Reflection Loops (Q23–Q32)
 
 **Q23.** 🟢 Explain a reflection/critique loop. What measurable improvement should you expect, and what is the failure mode?
@@ -2174,6 +2450,8 @@
 > - **Best-of-N with a scorer:** make N answers and pick the best by a scorer.
 >
 > For code generation, **best-of-N with tests as the scorer** is often better: generate several solutions in parallel, run the tests, and pick one that passes. It is parallel (lower latency) and uses an objective check. Add reflection when all fail, feeding back test errors.
+
+<a id="s3-4"></a>
 
 ## 3.4 Memory Management (Q33–Q44)
 
@@ -2316,6 +2594,8 @@
 >
 > Data model: a memory table with `id, user_id, text, type, source_turn_id, created_at, updated_at, confidence, status`. Edits update the text and re-embed it. Deletes remove it from all stores.
 
+<a id="s3-5"></a>
+
 ## 3.5 Tool Orchestration (Q45–Q56)
 
 **Q45.** 🟢 Design the tool registry: definition, versioning, ownership, permissions, and deprecation.
@@ -2455,6 +2735,8 @@
 > - Reserve some capacity for interactive (live user) requests over background jobs.
 > - Monitor usage per run and alert on heavy users.
 
+<a id="s3-6"></a>
+
 ## 3.6 Human Approval and Oversight (Q57–Q66)
 
 **Q57.** 🟢 Design the risk taxonomy that decides which actions require human approval. Give the four tiers.
@@ -2569,6 +2851,8 @@
 > - If no delegate, use the org chart (for example the approver's manager or a peer with the same authority).
 > - Check the delegate has the right level of authority.
 > - Log that approval was done by a delegate.
+
+<a id="s3-7"></a>
 
 ## 3.7 Agent Communication (Q67–Q76)
 
@@ -2692,6 +2976,8 @@
 > - Use a schema registry and contract tests in CI for each agent.
 > - Track which agents use which versions and retire old ones on a schedule.
 
+<a id="s3-8"></a>
+
 ## 3.8 Workflow Coordination (Q77–Q85)
 
 **Q77.** 🟢 Compare an agent framework with a durable workflow engine (Temporal/Step Functions) as the coordination substrate. When do you need the workflow engine?
@@ -2792,6 +3078,8 @@
 > - Data passes between steps in a shared, structured record.
 > - Track status, timeouts, and escalations in one place.
 
+<a id="s3-9"></a>
+
 ## 3.9 Failure Recovery (Q86–Q93)
 
 **Q86.** 🟢 Enumerate the failure classes unique to agents (as opposed to normal services). What monitoring catches each?
@@ -2883,6 +3171,8 @@
 > - You can also replay with a new model to compare.
 > - Store logs securely with retention rules.
 
+<a id="s3-10"></a>
+
 ## 3.10 Autonomous Execution (Q94–Q100)
 
 **Q94.** 🟡 Design the blast-radius controls for an agent with write access to production systems.
@@ -2973,12 +3263,18 @@
 >
 > **Failure modes:** wrong diagnosis (human review), tools down during the incident (fall back to human), alert storms (group alerts first).
 
+[↑ Back to contents](#contents)
+
+<a id="domain-4"></a>
+
 # Domain 4 — Model Context Protocol / MCP (60 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** MCP questions separate people who have read about it from people who have deployed it. Expect follow-ups on auth, blast radius, and versioning.
 
 ---
+
+<a id="s4-1"></a>
 
 ## 4.1 MCP Servers (Q1–Q7)
 
@@ -3056,6 +3352,8 @@
 > - A central **registry** lists every server: name, owner, URL, tools, data classification, status.
 > - Clients discover servers by asking the registry (filtered by user permissions).
 
+<a id="s4-2"></a>
+
 ## 4.2 MCP Clients (Q8–Q13)
 
 **Q8.** 🟢 Explain the client's responsibilities in an MCP session — handshake, capability negotiation, tool invocation, lifecycle.
@@ -3127,6 +3425,8 @@
 > - Log every decision.
 >
 > This gives a second layer of protection even when a server is too permissive.
+
+<a id="s4-3"></a>
 
 ## 4.3 Tool Discovery (Q14–Q20)
 
@@ -3204,6 +3504,8 @@
 > - Detect signs of misuse: validation errors, the model calling the tool and then immediately another one, users rejecting results, retries with different arguments.
 > - Use an LLM to sample calls and judge "was this the right tool?"
 > - Send owners a dashboard with the misuse rate and example cases.
+
+<a id="s4-4"></a>
 
 ## 4.4 Security (Q21–Q29)
 
@@ -3316,6 +3618,8 @@
 > 9. Dependency and vulnerability scanning.
 > 10. Network egress restrictions and a named owner with an incident plan.
 
+<a id="s4-5"></a>
+
 ## 4.5 Authentication (Q30–Q36)
 
 **Q30.** 🟢 Compare user-delegated auth with service-account auth for MCP servers. When is each correct?
@@ -3395,6 +3699,8 @@
 > - Logs go to a central, tamper-evident audit store (SIEM).
 > - Reports can answer "who did what, as whom, when."
 
+<a id="s4-6"></a>
+
 ## 4.6 Permissions (Q37–Q43)
 
 **Q37.** 🟢 Design the permission model: per-server, per-tool, per-parameter. Where should each check live?
@@ -3471,6 +3777,8 @@
 > - Flag calls that were denied or that hit the edge of the scope.
 > - Send regular access-review reports to owners.
 
+<a id="s4-7"></a>
+
 ## 4.7 Remote MCP (Q44–Q49)
 
 **Q44.** 🟡 Design a remote MCP server for 20,000 users. What are the stateful parts, and how do you scale them?
@@ -3538,6 +3846,8 @@
 > - Downstream dependencies must also be highly available, with circuit breakers.
 > - 99.95% allows about 22 minutes of downtime per month, so use safe deployments (canary) and test failover regularly.
 
+<a id="s4-8"></a>
+
 ## 4.8 Enterprise MCP (Q50–Q54)
 
 **Q50.** 🟡 Design the enterprise rollout plan for MCP: pilot, governance, standards, and self-service onboarding.
@@ -3595,6 +3905,8 @@
 > - Clear docs, examples, and office hours.
 > - Automated test harness with a real model.
 
+<a id="s4-9"></a>
+
 ## 4.9 Custom Tools (Q55–Q57)
 
 **Q55.** 🟡 Design a custom MCP tool for "create purchase order" that is safe, idempotent, and auditable.
@@ -3631,6 +3943,8 @@
 > - **Integration tests with a real model:** sample user requests → does the model pick the tool and pass correct arguments?
 > - **Regression tests:** run all of these on every change and on new model versions.
 > - Security tests: injection, bad inputs, permission checks.
+
+<a id="s4-10"></a>
 
 ## 4.10 Scaling MCP (Q58–Q60)
 
@@ -3679,12 +3993,18 @@
 >
 > **Failure modes:** gateway outage (multi-region), IdP outage (cached tokens for a short time), bad server (circuit breaker, kill switch), injection (policy + approvals).
 
+[↑ Back to contents](#contents)
+
+<a id="domain-5"></a>
+
 # Domain 5 — Prompt Engineering (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** At senior level, prompt questions are really *software engineering* questions: versioning, testing, ownership, rollback.
 
 ---
+
+<a id="s5-1"></a>
 
 ## 5.1 Role Prompting (Q1–Q5)
 
@@ -3741,6 +4061,8 @@
 > - Add a disclosure in the UI ("You are chatting with an AI").
 > - Output check that flags phrases like "I am human" or "I'm a person."
 > - **Test:** a set of tricky prompts ("Are you a real person?", role-play requests, pressure, other languages). Run it on every release; it must pass 100%.
+
+<a id="s5-2"></a>
 
 ## 5.2 Chain-of-Thought and Reasoning (Q6–Q11)
 
@@ -3804,6 +4126,8 @@
 > - Easy → no reasoning. Medium → small budget. Hard → large budget.
 > - Also escalate if the first answer fails a check.
 > - Track accuracy and cost per level and tune.
+
+<a id="s5-3"></a>
 
 ## 5.3 XML and Structured Prompting (Q12–Q17)
 
@@ -3870,6 +4194,8 @@
 > - Group documents from the same source.
 > - Ask the model to cite by ID.
 
+<a id="s5-4"></a>
+
 ## 5.4 JSON and Structured Outputs (Q18–Q22)
 
 **Q18.** 🟢 Design the prompt-plus-schema contract for reliable JSON. What goes in the schema versus the prompt?
@@ -3925,6 +4251,8 @@
 > - **Two calls:** a free-form answer first, then a second call extracts metadata. Better answer quality and streaming, but more cost and latency.
 >
 > Use one call unless answer quality suffers.
+
+<a id="s5-5"></a>
 
 ## 5.5 Prompt Templates (Q23–Q28)
 
@@ -3989,6 +4317,8 @@
 > - Store prompts as readable text files (not JSON blobs) so diffs are clear.
 > - CI posts the eval results and sample before/after outputs in the PR.
 > - Checklist: Why the change? What could break? Were tests updated? Safety rules unchanged? Token count change? Owner approved?
+
+<a id="s5-6"></a>
 
 ## 5.6 Prompt Injection Defense (Q29–Q35)
 
@@ -4066,6 +4396,8 @@
 > - Re-insert the system rules regularly in long sessions.
 > - Flag sessions with growing risky behavior for review.
 
+<a id="s5-7"></a>
+
 ## 5.7 Prompt Versioning (Q36–Q40)
 
 **Q36.** 🟢 Design semantic versioning for prompts. What constitutes a breaking change?
@@ -4120,6 +4452,8 @@
 >
 > Keep logs long enough to meet compliance needs.
 
+<a id="s5-8"></a>
+
 ## 5.8 Dynamic Prompts (Q41–Q45)
 
 **Q41.** 🟡 Design a prompt assembler that adapts to user role, tenant configuration, locale, and subscription tier.
@@ -4173,6 +4507,8 @@
 > - Then changing parts: retrieved documents, history, user question.
 > - Avoid timestamps or random IDs in the prefix.
 > - Keep block order fixed.
+
+<a id="s5-9"></a>
 
 ## 5.9 Context Engineering (Q46–Q50)
 
@@ -4245,12 +4581,18 @@
 >
 > **Workflow:** edit → PR → automatic evals → review → canary → full rollout.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-6"></a>
+
 # Domain 6 — Enterprise AI Architecture (100 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** This is the "principal architect" domain. Answers must include organizational boundaries, not just boxes and arrows.
 
 ---
+
+<a id="s6-1"></a>
 
 ## 6.1 AI Gateways (Q1–Q12)
 
@@ -4389,6 +4731,8 @@
 >
 > Build only if you have special needs (strict compliance, deep integration) that no product meets. Either way, keep your own policy and logging standards.
 
+<a id="s6-2"></a>
+
 ## 6.2 API Orchestration (Q13–Q22)
 
 **Q13.** 🟢 Design the API contract for an AI service that may take 200ms or 90 seconds. What does the client see?
@@ -4499,6 +4843,8 @@
 > - If the backend retries mid-stream, send a **"reset"** event so the UI clears the partial answer, then stream the new one.
 > - Or only retry before any output is sent; after that, show an error with a "retry" button.
 > - Include a final "done" event so the UI knows the answer is complete.
+
+<a id="s6-3"></a>
 
 ## 6.3 Microservices (Q23–Q34)
 
@@ -4633,6 +4979,8 @@
 >
 > Write this down in a clear ownership table (RACI).
 
+<a id="s6-4"></a>
+
 ## 6.4 Event-Driven AI (Q35–Q45)
 
 **Q35.** 🟢 When is event-driven the right architecture for an AI workload? Give three signals from the requirements.
@@ -4756,6 +5104,8 @@
 > - Sensitive actions need approval.
 > - Idempotency keys prevent duplicate actions on repeated events.
 
+<a id="s6-5"></a>
+
 ## 6.5 Message Queues (Q46–Q54)
 
 **Q46.** 🟢 Compare a queue, a log, and a stream for AI workloads. Which do you pick for embedding generation and why?
@@ -4855,6 +5205,8 @@
 > - When interactive load rises, batch work slows or pauses automatically.
 > - Reserve minimum capacity for interactive at all times.
 > - Use provider batch APIs for batch work where possible.
+
+<a id="s6-6"></a>
 
 ## 6.6 AI Middleware (Q55–Q63)
 
@@ -4963,6 +5315,8 @@
 > - Only authorized people can flip it, and it is logged.
 > - Test the kill switch regularly.
 
+<a id="s6-7"></a>
+
 ## 6.7 Multi-Region Deployment (Q64–Q73)
 
 **Q64.** 🟢 What forces multi-region for an AI platform — latency, residency, or availability? How does the driver change the design?
@@ -5068,6 +5422,8 @@
 > - Deploy the same config to all regions via one pipeline, with only allowed per-region differences in separate files.
 > - Run drift detection that compares live config to Git and alerts.
 > - Never allow manual changes in production.
+
+<a id="s6-8"></a>
 
 ## 6.8 High Availability (Q74–Q83)
 
@@ -5181,6 +5537,8 @@
 > - When overloaded, drop or delay the lowest priority first: background jobs → free users → nice-to-have features → paid core features.
 > - "Least valuable" comes from business input (revenue, critical workflows) and is set in config ahead of time.
 
+<a id="s6-9"></a>
+
 ## 6.9 Disaster Recovery (Q84–Q91)
 
 **Q84.** 🟢 Define RTO and RPO for each AI platform component. Which one has the loosest requirement, and why?
@@ -5264,6 +5622,8 @@
 > - Keep **lineage**: where data came from, how it was transformed, and which model/eval used it.
 > - Back up to another region.
 > - Keep checksums to verify integrity.
+
+<a id="s6-10"></a>
 
 ## 6.10 Hybrid Cloud (Q92–Q100)
 
@@ -5370,12 +5730,18 @@
 >
 > **Top 5 risks:** provider outage/lock-in, data leakage, runaway costs, poor adoption, compliance failure.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-7"></a>
+
 # Domain 7 — Security & Governance (80 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** Security answers must distinguish *prevention*, *detection*, and *containment*. Candidates who only offer prevention are junior.
 
 ---
+
+<a id="s7-1"></a>
 
 ## 7.1 Prompt Injection (Q1–Q10)
 
@@ -5489,6 +5855,8 @@
 > 5. **Fix:** add controls and add the attack to the test suite.
 > 6. **Review:** postmortem and lessons learned.
 
+<a id="s7-2"></a>
+
 ## 7.2 Data Leakage (Q11–Q19)
 
 **Q11.** 🟢 Enumerate every place enterprise data can leak in an LLM system. Rank by likelihood.
@@ -5586,6 +5954,8 @@
 > - On block, the user sees a clear message.
 > - **Exception process:** users can request an exception with a business reason; security approves; exceptions are time-limited and logged.
 
+<a id="s7-3"></a>
+
 ## 7.3 Secrets Management (Q20–Q26)
 
 **Q20.** 🟢 Design credential handling for an agent that needs access to 12 downstream systems.
@@ -5661,6 +6031,8 @@
 > - Monitoring alerts on unusual use.
 >
 > So a leaked key can only do a small set of things for a short time.
+
+<a id="s7-4"></a>
 
 ## 7.4 Authentication (Q27–Q33)
 
@@ -5742,6 +6114,8 @@
 > - Treat all incoming messages as untrusted and validate them.
 > - Contracts define what data may be shared.
 > - Log all calls on both sides.
+
+<a id="s7-5"></a>
 
 ## 7.5 Authorization (Q34–Q41)
 
@@ -5829,6 +6203,8 @@
 > - Measure latency; keep policies simple.
 > - Log decisions asynchronously.
 
+<a id="s7-6"></a>
+
 ## 7.6 PII Masking (Q42–Q49)
 
 **Q42.** 🟢 Design a PII detection and masking pipeline. Where in the request path does it belong?
@@ -5914,6 +6290,8 @@
 > - Measure **recall** (how much PII is caught) and **precision** (how much flagged text is really PII), per type.
 > - Acceptable miss rate depends on risk: for example, under 1% misses for highly sensitive types (SSN, card numbers), higher allowed for low-risk types.
 > - Re-test regularly.
+
+<a id="s7-7"></a>
 
 ## 7.7 Compliance (Q50–Q58)
 
@@ -6030,6 +6408,8 @@
 > - Legal review for each market.
 > - Track regulation changes.
 
+<a id="s7-8"></a>
+
 ## 7.8 Responsible AI (Q59–Q66)
 
 **Q59.** 🟢 Design bias testing for an AI screening assistant. What do you measure and against what baseline?
@@ -6120,6 +6500,8 @@
 > - Offer voice and text options.
 > - Test with users with disabilities and non-native speakers.
 
+<a id="s7-9"></a>
+
 ## 7.9 Risk Assessment (Q67–Q73)
 
 **Q67.** 🟢 Design an AI risk assessment framework. What are the axes and the scoring rules?
@@ -6202,6 +6584,8 @@
 > - Scheduled reviews (for example yearly for low risk, quarterly for high risk).
 > - Monitor metrics continuously (quality, incidents, usage growth).
 > - Update the risk tier when things change.
+
+<a id="s7-10"></a>
 
 ## 7.10 AI Governance (Q74–Q80)
 
@@ -6287,12 +6671,18 @@
 >
 > **Board reporting:** quarterly dashboard of incidents, risk register, quality and fairness metrics, and compliance status.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-8"></a>
+
 # Domain 8 — Evaluation & Testing (70 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** The strongest answers always separate *component* evaluation from *end-to-end* evaluation, and always name who owns the labels.
 
 ---
+
+<a id="s8-1"></a>
 
 ## 8.1 Golden Datasets (Q1–Q9)
 
@@ -6398,6 +6788,8 @@
 > - Track the age of each example.
 > - Assign an owner to the dataset.
 
+<a id="s8-2"></a>
+
 ## 8.2 Regression Testing (Q10–Q18)
 
 **Q10.** 🟢 Design regression testing for a non-deterministic system. What exactly do you assert?
@@ -6497,6 +6889,8 @@
 > - **Efficiency:** steps and cost within limits.
 >
 > Use simulated environments with known end states.
+
+<a id="s8-3"></a>
 
 ## 8.3 LLM-as-a-Judge (Q19–Q28)
 
@@ -6607,6 +7001,8 @@
 >
 > Boundary rule: if a deterministic check can decide, use it; if mistakes are costly, keep a human in the loop.
 
+<a id="s8-4"></a>
+
 ## 8.4 Hallucination Metrics (Q29–Q36)
 
 **Q29.** 🟢 Define a measurable hallucination rate for a RAG product. What counts, and what is merely "unhelpful"?
@@ -6691,6 +7087,8 @@
 > - Keep a small random sample too, to measure overall quality without bias.
 > - Stratify by product area and language.
 
+<a id="s8-5"></a>
+
 ## 8.5 Prompt Evaluation (Q37–Q43)
 
 **Q37.** 🟢 Design the evaluation loop for iterating on a single prompt. What is the workflow from idea to merged change?
@@ -6767,6 +7165,8 @@
 > - **Shared:** the evaluation tooling, judge library, metrics, dashboards, CI integration, and common test sets (safety, injection).
 > - **Per team:** their own golden datasets, rubrics, and thresholds.
 > - Teams use the platform via self-service.
+
+<a id="s8-6"></a>
 
 ## 8.6 Human Evaluation (Q44–Q50)
 
@@ -6847,6 +7247,8 @@
 >
 > This keeps human work small while keeping quality high.
 
+<a id="s8-7"></a>
+
 ## 8.7 Benchmarking (Q51–Q57)
 
 **Q51.** 🟢 Why are public benchmarks insufficient for enterprise model selection? What do you build instead?
@@ -6920,6 +7322,8 @@
 > - Report scores on both.
 > - Version every benchmark release.
 
+<a id="s8-8"></a>
+
 ## 8.8 Continuous Testing (Q58–Q64)
 
 **Q58.** 🟢 Design continuous production evaluation. What runs on every request, what runs on a sample, and what runs nightly?
@@ -6990,6 +7394,8 @@
 > - Compare the new version's score with the old version's (or a baseline).
 > - If the score drops more than a threshold for a sustained period, automatically roll back.
 > - Notify the team with examples.
+
+<a id="s8-9"></a>
 
 ## 8.9 Accuracy Measurement (Q65–Q70)
 
@@ -7069,12 +7475,18 @@
 >
 > **Team:** a small central eval team (platform and tools) plus quality owners in each product team.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-9"></a>
+
 # Domain 9 — AI Observability (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** "We log the prompt and response" is a failing answer. Look for trace structure, cardinality control, and the link between telemetry and action.
 
 ---
+
+<a id="s9-1"></a>
 
 ## 9.1 Tracing (Q1–Q8)
 
@@ -7173,6 +7585,8 @@
 > - A replay tool re-runs the request with the same inputs, using recorded tool results or live ones.
 > - The new test case is linked to the original trace ID.
 
+<a id="s9-2"></a>
+
 ## 9.2 Logging (Q9–Q15)
 
 **Q9.** 🟢 Decide what to log for every LLM call. Give the schema and justify each field.
@@ -7255,6 +7669,8 @@
 > - Hot storage (fast search, 30 days) for SREs.
 > - Cold, immutable storage (cheap, long retention) for auditors, with only the fields audits need.
 > - Same data source, different storage tiers and access controls.
+
+<a id="s9-3"></a>
 
 ## 9.3 Telemetry (Q16–Q22)
 
@@ -7345,6 +7761,8 @@
 >
 > **Error budget policy:** if the quality budget is used up, stop new feature releases and focus on quality fixes, just like with availability.
 
+<a id="s9-4"></a>
+
 ## 9.4 Cost Monitoring (Q23–Q30)
 
 **Q23.** 🟢 Design per-request cost calculation across models with different pricing, cache hits, and tool overhead.
@@ -7427,6 +7845,8 @@
 > - **Engineers:** cost per request, tokens per request, cost by model and prompt version, cache hit rates, top expensive traces — to find what to optimize.
 > - **Finance:** total monthly spend, spend by team/business unit, budget vs. actual, forecast, unit costs — to plan and charge back.
 
+<a id="s9-5"></a>
+
 ## 9.5 Latency (Q31–Q36)
 
 **Q31.** 🟢 Define the latency metrics that matter for streaming: TTFT, inter-token latency, and total. Which does the user actually feel?
@@ -7494,6 +7914,8 @@
 > - Combine client and server data to see network time and rendering time.
 > - Use real user monitoring (RUM) tools.
 
+<a id="s9-6"></a>
+
 ## 9.6 Token Usage (Q37–Q42)
 
 **Q37.** 🟢 Design token accounting: input, output, cached, reasoning, and tool-definition tokens. Which is usually the surprise?
@@ -7560,6 +7982,8 @@
 > - Show distributions (how many requests are over 80% full).
 > - Alert on rising fill rates — they lead to overflow and higher cost.
 
+<a id="s9-7"></a>
+
 ## 9.7 Failure Analysis (Q43–Q47)
 
 **Q43.** 🟢 Design failure taxonomy for an AI system: hard errors, soft errors, and silent quality failures. How do you detect the third class?
@@ -7616,6 +8040,8 @@
 > - Write up: impact, timeline, cause, fix, and new safeguards (tests, monitors).
 > - Blameless review focused on the system.
 
+<a id="s9-8"></a>
+
 ## 9.8 Production Dashboards (Q48–Q50)
 
 **Q48.** 🟡 Design three dashboards for three audiences: on-call engineer, product manager, and executive. What is on each?
@@ -7659,12 +8085,18 @@
 >
 > **Budget ($400K/year):** buy a managed observability tool for metrics, logs, and traces (biggest share); use an open-source or lightweight tool for LLM traces and evals; build only the cost-attribution and quality-scoring pieces that are specific to you. Control cost with sampling and retention.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-10"></a>
+
 # Domain 10 — Performance Optimization (60 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** Every optimization answer must state what it costs — in quality, complexity, or correctness. Free wins do not exist above the first two.
 
 ---
+
+<a id="s10-1"></a>
 
 ## 10.1 Caching (Q1–Q10)
 
@@ -7764,6 +8196,8 @@
 > Cost = cache infrastructure + embedding for lookups + engineering time.
 >
 > Example: 1M requests/month, $0.02 per call. At 20% hit rate, savings = $4,000/month. If the cache costs $1,000/month, it is worth it. It stops being worth it when hit rate × volume × cost per call is below the cache cost — for example at about 5% hit rate here.
+
+<a id="s10-2"></a>
 
 ## 10.2 Context Compression (Q11–Q19)
 
@@ -7865,6 +8299,8 @@
 > - Start a fresh context with: system prompt + summary + next step.
 > - Continue the task.
 
+<a id="s10-3"></a>
+
 ## 10.3 Parallel Tool Calls (Q20–Q27)
 
 **Q20.** 🟢 When can tool calls be parallelized, and who decides — the model or the orchestrator?
@@ -7945,6 +8381,8 @@
 > - **Model sees:** results from the 3 that worked, plus clear error notes for the 2 failures ("Inventory service unavailable").
 > - The model can retry, work around, or explain.
 > - **User sees:** an answer based on available data, with a note like "We couldn't check inventory right now."
+
+<a id="s10-4"></a>
 
 ## 10.4 Streaming (Q28–Q35)
 
@@ -8033,6 +8471,8 @@
 > - Release the worker and capacity.
 > - Log the partial usage. (Providers usually bill only for tokens already generated.)
 
+<a id="s10-5"></a>
+
 ## 10.5 Rate Limits (Q36–Q42)
 
 **Q36.** 🟢 Design a client-side rate limiter for a provider with separate RPM and TPM limits. Which binds first?
@@ -8106,6 +8546,8 @@
 > - **On-demand:** pay per use. Good for spikes.
 >
 > Strategy: reserve enough for your normal baseline, and use on-demand for spikes. Review usage monthly.
+
+<a id="s10-6"></a>
 
 ## 10.6 Batching (Q43–Q49)
 
@@ -8186,6 +8628,8 @@
 > - Increase or decrease batch speed automatically as interactive load changes.
 > - Always keep headroom for sudden interactive spikes.
 
+<a id="s10-7"></a>
+
 ## 10.7 Token Reduction (Q50–Q54)
 
 **Q50.** 🟢 Give ten concrete ways to reduce tokens per request, ranked by quality risk.
@@ -8248,6 +8692,8 @@
 > - Compare with targets and other features.
 > - Monthly review with feature owners, focusing on the worst ones.
 > - Create action items and track savings.
+
+<a id="s10-8"></a>
 
 ## 10.8 Latency Optimization (Q55–Q60)
 
@@ -8324,12 +8770,18 @@
 >
 > **Rollback criteria:** quality drop over 1% per change (3% total), error rate up, or user feedback worse — roll back that change.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-11"></a>
+
 # Domain 11 — Enterprise Integrations (60 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** Integration questions are really about *permissions, rate limits, and change data capture*. Candidates who only discuss API endpoints miss the design.
 
 ---
+
+<a id="s11-1"></a>
 
 ## 11.1 Salesforce (Q1–Q6)
 
@@ -8395,6 +8847,8 @@
 > - Show the source and timestamp in each answer.
 > - If they disagree, trust the operational system for current values.
 
+<a id="s11-2"></a>
+
 ## 11.2 SAP (Q7–Q12)
 
 **Q7.** 🟢 Design integration with SAP S/4HANA for an AI assistant. What are your interface options and which do you choose?
@@ -8459,6 +8913,8 @@
 > - Use common IDs (customer number, material number) to link records — keep a mapping table if IDs differ.
 > - Cite each system in the answer.
 > - Handle cases where one system is down.
+
+<a id="s11-3"></a>
 
 ## 11.3 ServiceNow (Q13–Q18)
 
@@ -8528,6 +8984,8 @@
 > - Suggest duplicates to agents for confirmation or link them automatically above a high score.
 > - Group related incidents into a problem record.
 
+<a id="s11-4"></a>
+
 ## 11.4 Workday (Q19–Q23)
 
 **Q19.** 🟢 Design an HR assistant over Workday. What is the sensitivity classification of the data, and what does that force in the architecture?
@@ -8583,6 +9041,8 @@
 > - Send only the fields needed for the question.
 > - Log metadata only.
 > - Use providers with zero-retention agreements.
+
+<a id="s11-5"></a>
 
 ## 11.5 Microsoft 365 (Q24–Q30)
 
@@ -8659,6 +9119,8 @@
 >
 > For 40,000 seats: compare total cost (licenses vs. build + run), value per user, and needs. Common answer: buy Copilot for general productivity (maybe not for every seat), and build custom solutions for special workflows that Copilot does not cover.
 
+<a id="s11-6"></a>
+
 ## 11.6 Google Workspace (Q31–Q35)
 
 **Q31.** 🟢 Design Drive/Gmail/Calendar integration with domain-wide delegation versus per-user OAuth. Which and why?
@@ -8712,6 +9174,8 @@
 > - Scan emails for injection patterns.
 > - Limit the agent to reading and drafting.
 > - Block links and data sending to unknown addresses.
+
+<a id="s11-7"></a>
 
 ## 11.7 Slack (Q36–Q40)
 
@@ -8769,6 +9233,8 @@
 > - Store the AI's logs (prompts, sources) with the same retention, linked to message IDs.
 > - Support legal hold and export.
 
+<a id="s11-8"></a>
+
 ## 11.8 Jira (Q41–Q45)
 
 **Q41.** 🟢 Design an AI assistant over Jira: search, summarization, and ticket creation with project-level permissions.
@@ -8822,6 +9288,8 @@
 > - Use embedding similarity for records without direct links.
 > - Build a small graph of related items.
 > - Show all related items together in the assistant's answer.
+
+<a id="s11-9"></a>
 
 ## 11.9 REST APIs (Q46–Q53)
 
@@ -8917,6 +9385,8 @@
 > - Format dates clearly.
 > - Make the transformation configurable per tool.
 
+<a id="s11-10"></a>
+
 ## 11.10 GraphQL (Q54–Q60)
 
 **Q54.** 🟢 Compare exposing GraphQL to an LLM versus wrapping it in fixed tools. Which do you choose and why?
@@ -8998,12 +9468,18 @@
 >
 > **Onboarding system 16:** request form → security review → build connector from template → define tools and risk levels → test (unit, permissions, agent selection) → pilot → production. Target: 1–2 weeks.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-12"></a>
+
 # Domain 12 — AI Deployment (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** The differentiator here is recognizing that AI deployments have *four* independently versioned artifacts: code, prompt, model, and index.
 
 ---
+
+<a id="s12-1"></a>
 
 ## 12.1 Kubernetes (Q1–Q8)
 
@@ -9097,6 +9573,8 @@
 > - **Feature flags:** in a feature flag service, not in config files.
 > - Rotate secrets and version configs.
 
+<a id="s12-2"></a>
+
 ## 12.2 Docker (Q9–Q14)
 
 **Q9.** 🟢 Design the container image for an AI service. What goes in, what stays out, and why does image size matter here?
@@ -9163,6 +9641,8 @@
 > - You want isolation (a crash does not kill the app).
 >
 > In-process is better when latency is critical and only one service uses it.
+
+<a id="s12-3"></a>
 
 ## 12.3 Serverless (Q15–Q21)
 
@@ -9235,6 +9715,8 @@
 > - Both read the same config from a shared service.
 > - A router sends overflow traffic to serverless.
 
+<a id="s12-4"></a>
+
 ## 12.4 Blue/Green Deployment (Q22–Q27)
 
 **Q22.** 🟢 Design blue/green for an AI service. What is different from a normal web service deployment?
@@ -9302,6 +9784,8 @@
 > - Business metrics stable.
 >
 > Who decides: automated gates first, then the release owner (or on-call lead) approves.
+
+<a id="s12-5"></a>
 
 ## 12.5 Canary Releases (Q28–Q34)
 
@@ -9375,6 +9859,8 @@
 > - Each stage has gates.
 > - Features are controlled by flags separately.
 
+<a id="s12-6"></a>
+
 ## 12.6 Feature Flags (Q35–Q40)
 
 **Q35.** 🟢 Design a feature-flag taxonomy for AI: release flags, kill switches, experiment flags, and config flags.
@@ -9438,6 +9924,8 @@
 > - Changes to AI behavior flags require approval (four-eyes).
 > - Logs are kept in tamper-evident storage.
 > - Link changes to tickets.
+
+<a id="s12-7"></a>
 
 ## 12.7 Rollbacks (Q41–Q46)
 
@@ -9504,6 +9992,8 @@
 > - Automate rollback so it runs the same way every time.
 > - Measure rollback time.
 
+<a id="s12-8"></a>
+
 ## 12.8 Multi-Region Deployment (Q47–Q50)
 
 **Q47.** 🟡 Design a deployment pipeline that rolls out to 3 regions sequentially with bake time and automated gates.
@@ -9554,12 +10044,18 @@
 >
 > **Release process:** weekly release train, emergency fixes with a faster approval path, and clear ownership per artifact.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-13"></a>
+
 # Domain 13 — Cloud AI Architecture (60 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** Name services, but always justify the choice with a constraint — residency, latency, quota, or contract. Service-name recitation without trade-offs scores low.
 
 ---
+
+<a id="s13-1"></a>
 
 ## 13.1 AWS (Q1–Q7)
 
@@ -9640,6 +10136,8 @@
 > - **Third-party or specialized tools:** LLM-specific tracing (prompts, tokens, evaluations), quality dashboards, and better trace search.
 >
 > Why: CloudWatch is good for infrastructure but weak for viewing LLM conversations, evaluation scores, and agent traces.
+
+<a id="s13-2"></a>
 
 ## 13.2 Azure (Q8–Q14)
 
@@ -9722,6 +10220,8 @@
 > - Connect on-prem through ExpressRoute or VPN.
 > - Firewall rules to block internet traffic.
 
+<a id="s13-3"></a>
+
 ## 13.3 Google Cloud (Q15–Q20)
 
 **Q15.** 🟢 Design a RAG system on Google Cloud. Name the services and the data flow.
@@ -9785,6 +10285,8 @@
 > - Per-run limits in the agent platform.
 > - Use cheaper models for simple steps.
 > - Monitor cost per run and per team daily.
+
+<a id="s13-4"></a>
 
 ## 13.4 Amazon Bedrock (Q21–Q27)
 
@@ -9855,6 +10357,8 @@
 > - Fall back to stronger models when quality checks fail.
 > - Or use Bedrock's built-in prompt routing where it fits.
 
+<a id="s13-5"></a>
+
 ## 13.5 Vertex AI (Q28–Q33)
 
 **Q28.** 🟢 Design an enterprise assistant on Vertex AI. What are the managed components and the custom ones?
@@ -9918,6 +10422,8 @@
 > - Export logs to BigQuery for analysis.
 > - Add LLM-specific tracing and evaluation dashboards.
 > - Alert on quality and cost changes.
+
+<a id="s13-6"></a>
 
 ## 13.6 Azure OpenAI (Q34–Q39)
 
@@ -9983,6 +10489,8 @@
 > - Before retirement, test the new version with your eval suite.
 > - Deploy the new version side by side, canary, then switch.
 > - Plan updates well before the retirement date.
+
+<a id="s13-7"></a>
 
 ## 13.7 Multi-Cloud AI (Q40–Q46)
 
@@ -10057,6 +10565,8 @@
 >
 > What would change my mind: a regulator or major customer requires it, a key AI model is only available on another cloud, or a long single-cloud outage would cost more than running two clouds.
 
+<a id="s13-8"></a>
+
 ## 13.8 Networking (Q47–Q51)
 
 **Q47.** 🟢 Design network architecture for AI workloads: private endpoints, egress control, and DNS.
@@ -10112,6 +10622,8 @@
 > - Replication paths are encrypted and monitored.
 > - No public internet paths for internal data.
 
+<a id="s13-9"></a>
+
 ## 13.9 IAM (Q52–Q56)
 
 **Q52.** 🟢 Design IAM for an AI platform: human users, service accounts, and agent identities. Why are these three different?
@@ -10163,6 +10675,8 @@
 > - Link logs with trace IDs.
 > - Store in a central, searchable audit log (SIEM).
 > - Allow queries like "who accessed document X in the last 90 days."
+
+<a id="s13-10"></a>
 
 ## 13.10 Cost Optimization (Q57–Q60)
 
@@ -10216,12 +10730,18 @@
 >
 > Every choice ties to a constraint: residency, availability, cost, or the team's skills.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-14"></a>
+
 # Domain 14 — AI Data Engineering (50 Questions)
 
 > **Difficulty legend:** 🟢 Foundational · 🟡 Intermediate · 🔴 Senior/Staff
 > **Interview note:** Most RAG failures are data failures. Strong answers treat the embedding pipeline as a production data product with SLAs and lineage.
 
 ---
+
+<a id="s14-1"></a>
 
 ## 14.1 ETL / Ingestion Pipelines (Q1–Q8)
 
@@ -10317,6 +10837,8 @@
 > 3. **Error rate:** failures per stage.
 > 4. **Queue depth/age:** how much work is waiting and for how long.
 
+<a id="s14-2"></a>
+
 ## 14.2 Data Quality (Q9–Q16)
 
 **Q9.** 🟢 Define data quality for a RAG corpus. What are the five dimensions, and how do you measure each?
@@ -10405,6 +10927,8 @@
 > - On a hit, based on policy: mask the PII, restrict access to the document (only certain groups), or do not index it at all.
 > - Log the finding (type and count, not the value).
 > - Notify the owner for highly sensitive finds.
+
+<a id="s14-3"></a>
 
 ## 14.3 Embedding Pipelines (Q17–Q25)
 
@@ -10504,6 +11028,8 @@
 >
 > Then any vector can be traced back to how it was made.
 
+<a id="s14-4"></a>
+
 ## 14.4 Streaming Data (Q26–Q32)
 
 **Q26.** 🟢 When does a RAG system need streaming ingestion rather than batch? Give the requirement that forces it.
@@ -10574,6 +11100,8 @@
 > - Send only the small, important subset to the LLM.
 > - Scale with partitions and parallel consumers.
 
+<a id="s14-5"></a>
+
 ## 14.5 Batch Ingestion (Q33–Q38)
 
 **Q33.** 🟢 Design a nightly batch pipeline with a 4-hour window for 2M documents. What is the parallelism model?
@@ -10635,6 +11163,8 @@
 > - Alert on high error rates or low output counts (for example fewer documents than usual).
 > - Track the trend of duration to catch slowdowns early.
 
+<a id="s14-6"></a>
+
 ## 14.6 Data Versioning (Q39–Q44)
 
 **Q39.** 🟢 Design versioning for documents, chunks, and embeddings. What does "version" mean at each level?
@@ -10695,6 +11225,8 @@
 > - Every answer stores the chunk IDs it used (citations).
 > - Each chunk stores its source document ID, version, and position.
 > - So you can trace any sentence → its citation → chunk → source document page.
+
+<a id="s14-7"></a>
 
 ## 14.7 Vector Synchronization (Q45–Q50)
 
@@ -10770,12 +11302,18 @@
 >
 > **Team:** a data platform team owns the pipeline; source system owners own data quality (with scorecards); the search team owns the index.
 
+[↑ Back to contents](#contents)
+
+<a id="domain-15"></a>
+
 # Domain 15 — AI Leadership (40 Questions)
 
 > **Difficulty legend:** 🟡 Intermediate · 🔴 Senior/Staff/Executive
 > **Interview note:** These appear in Staff+, Principal, Director, and Head-of-AI loops. The expected answer format is a recommendation with a number and a risk, not a survey of options.
 
 ---
+
+<a id="s15-1"></a>
 
 ## 15.1 AI Strategy (Q1–Q7)
 
@@ -10857,6 +11395,8 @@
 > - Present a smaller, clearer plan with measurable goals and checkpoints.
 > - Show competitor activity and the risk of doing nothing.
 > - Ask for staged funding tied to results.
+
+<a id="s15-2"></a>
 
 ## 15.2 Team Organization (Q8–Q14)
 
@@ -10940,6 +11480,8 @@
 > - Track quality SLOs and review them weekly.
 > - Platform team owns the platform; product teams own their features' quality.
 
+<a id="s15-3"></a>
+
 ## 15.3 Vendor Selection (Q15–Q20)
 
 **Q15.** 🟡 Design the evaluation process for choosing a primary model provider. What are the weighted criteria?
@@ -11009,6 +11551,8 @@
 > - Extra testing and evaluation costs.
 >
 > Compare with the cost of an outage or price increase. If an outage day costs $500K, the redundancy is worth it.
+
+<a id="s15-4"></a>
 
 ## 15.4 Build vs Buy (Q21–Q26)
 
@@ -11080,6 +11624,8 @@
 > - Thank the team; their knowledge helps choose and integrate the new product.
 > - Move the team to higher-value work.
 
+<a id="s15-5"></a>
+
 ## 15.5 ROI (Q27–Q31)
 
 **Q27.** 🟡 Design the ROI model for an AI customer-support assistant. What are the inputs, and which one is the most contested?
@@ -11140,6 +11686,8 @@
 >
 > These show progress before financial results appear.
 
+<a id="s15-6"></a>
+
 ## 15.6 Budget Planning (Q32–Q36)
 
 **Q32.** 🟡 Design the annual AI budget for a company of 10,000: infrastructure, licenses, inference, and people. What is the largest line?
@@ -11192,6 +11740,8 @@
 > **Answer:** **This month:** find what grew (feature, team, model) from cost dashboards; stop waste (loops, bugs, unused jobs); set temporary limits.
 >
 > **Next quarter:** per-team budgets and alerts, chargeback, model routing, caching, cost reviews for new features, and forecasting.
+
+<a id="s15-7"></a>
 
 ## 15.7 Enterprise Roadmap (Q37–Q40)
 
@@ -11246,6 +11796,10 @@
 >
 > **Three metrics:** (1) measurable business value from AI (savings or revenue), (2) number of active users/production use cases, (3) AI cost per unit of value (spend efficiency).
 
+[↑ Back to contents](#contents)
+
+<a id="domain-16"></a>
+
 # Domain 16 — Scenario-Based System Design (150 Questions)
 
 > **The highest-value questions in the bank.** Each one is a 45-minute whiteboard interview.
@@ -11254,67 +11808,229 @@
 
 ---
 
+<a id="s16-1"></a>
+
 ## 16.1 Financial Services (Q1–Q15)
 
 **Q1. Design ChatGPT for a bank.**
 *Constraints:* 90,000 employees, 3 jurisdictions, no customer PII to third-party providers, full audit retention for 7 years.
 *Probe:* What exactly leaves the bank's network, and how do you prove it to a regulator?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - SSO login for all 90,000 employees; access based on role and jurisdiction.
+> - An **AI gateway** inside the bank's network that every request passes through.
+> - **PII detection and redaction** in the gateway, so customer data is masked before anything goes to an outside model. Highly sensitive work uses a **self-hosted model** inside the bank.
+> - RAG over internal documents with permission filtering.
+> - Separate deployments per jurisdiction for data residency.
+> - Every prompt, response, and action logged to **immutable (WORM) storage** for 7 years.
+>
+> **Probe:** Only redacted prompts and approved document snippets leave the network, and only to approved providers with zero-retention contracts. Prove it with gateway logs, DLP reports, network egress rules (only the gateway can reach the provider), and regular audit samples.
+
 **Q2. Design a financial AI advisor for retail customers.**
 *Constraints:* Must never give unlicensed investment advice; every response reviewable; sub-2-second latency.
 *Probe:* Where is the line between "information" and "advice," and how is it enforced in the architecture?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Customer chat with RAG over approved educational content and the customer's own account data.
+> - A **classifier** checks each question and draft answer: is it general information or personal advice?
+> - Approved response templates and disclaimers.
+> - All conversations logged for supervisory review; sampling by compliance.
+> - Fast model and caching for sub-2-second answers.
+>
+> **Probe:** "Information" explains how things work ("What is an index fund?"). "Advice" tells a specific person what to do ("You should buy X"). The architecture enforces it with an output classifier that blocks personal recommendations, a prompt that forbids them, and a handoff to a licensed advisor when the user asks for advice.
 
 **Q3. Design an AI system for anti-money-laundering alert triage.**
 *Constraints:* 40,000 alerts/day, 95% false-positive rate today, every decision must be explainable to an examiner.
 *Probe:* What does the model decide versus what stays deterministic, and why?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Rules and existing ML scoring stay in place for detection.
+> - The LLM **gathers and summarizes evidence** for each alert: transactions, customer profile, past alerts, news.
+> - It suggests a priority and writes a clear narrative with citations.
+> - Low-risk alerts with strong evidence can be closed by a human quickly; high-risk ones go to senior investigators.
+> - Everything is logged for examiners.
+>
+> **Probe:** The model **summarizes and recommends**; it does not make the final decision. Thresholds, sanctions screening, and filing decisions (like SARs) stay deterministic or human, because they must be consistent, explainable, and legally defensible.
+
 **Q4. Design an AI assistant for a wealth management firm's advisors.**
 *Constraints:* Access to client portfolios, market data, and 400K research documents; strict client-data segregation.
 *Probe:* How do you stop advisor A's assistant from surfacing advisor B's client data through a general question?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Advisor logs in with SSO; the assistant only accesses **that advisor's clients** (enforced by the portfolio system's permissions).
+> - Research documents (400K) are shared and indexed in RAG.
+> - Client data is fetched live through tools that apply per-advisor access checks — not stored in a shared index.
+> - Logs of all access.
+>
+> **Probe:** Client data is never in the shared search index. Tools always filter by the logged-in advisor's client list, checked in code (not by the model). Even a general question like "Which clients hold Tesla?" only searches the advisor's own book.
 
 **Q5. Design an AI loan-underwriting assistant.**
 *Constraints:* Fair lending regulations, adverse-action notice requirements, model explainability mandated.
 *Probe:* Which decisions can an LLM touch at all, and which must never involve one?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - The **credit decision** uses a traditional, explainable, validated model and rules.
+> - The LLM helps around it: extracting data from documents (pay stubs, bank statements), summarizing files for underwriters, and drafting adverse-action notices from the decision reasons.
+> - Humans review extracted data and decisions.
+> - Fair lending testing on all models.
+>
+> **Probe:** An LLM can touch **document reading and drafting**. It must **never** make or influence the approve/deny decision or pricing, because those require consistent, explainable, fair-lending-tested logic.
+
 **Q6. Design a real-time fraud-investigation copilot.**
 *Constraints:* 500ms budget, streaming transaction data, analyst-in-the-loop, 24/7.
 *Probe:* What is precomputed versus computed at request time?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Streaming transaction data feeds a real-time feature store (customer profiles, risk scores, recent activity).
+> - Fraud scores come from fast ML models.
+> - The copilot shows the analyst a summary and suggested next steps.
+> - LLM summaries for common patterns are prepared ahead of time.
+>
+> **Probe:** **Precomputed:** customer profiles, risk scores, device and location history, and summaries of past cases. **At request time:** fetching the latest transactions and a short LLM explanation using a fast model. Anything slow is done in the background before the analyst opens the case.
 
 **Q7. Design an AI system for regulatory-change management.**
 *Constraints:* Monitors 40 regulators, maps changes to 2,000 internal controls, flags impacted policies.
 *Probe:* How do you handle a regulation change that the model misses entirely?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Crawlers monitor the 40 regulators' websites and feeds.
+> - An LLM summarizes each new item and classifies topic and impact.
+> - Semantic search maps changes to relevant internal controls and policies; experts confirm mappings.
+> - Workflow tracks each change to closure.
+>
+> **Probe:** Do not depend on the model alone. Track **source coverage** (every publication is captured and listed), use keyword alerts as a second net, have compliance staff review a weekly list of all items, and subscribe to legal update services. Missed items found later are added to tests.
+
 **Q8. Design an AI assistant for insurance claims processing.**
 *Constraints:* Photos, PDFs, adjuster notes; 200K claims/month; fraud signals; state-by-state rules.
 *Probe:* Design the human-approval tiering by claim value and risk.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Ingest photos, PDFs, and notes; extract key data (damage, amounts, dates) with multimodal models.
+> - Fraud signals from rules and ML models.
+> - RAG over state-by-state rules and policy terms.
+> - The assistant drafts a recommendation for the adjuster.
+>
+> **Probe:** Tiers:
+>
+> - Low value + low risk → fast-track with light review.
+> - Medium value or some risk → adjuster approval.
+> - High value or fraud flags → senior adjuster or special investigation unit.
+>
+> Thresholds are set by the business and adjusted by state.
 
 **Q9. Design an AI trading-research assistant.**
 *Constraints:* Market data latency matters, MNPI (material non-public information) walls must hold, full surveillance logging.
 *Probe:* How does the information-barrier requirement change your retrieval design?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over research, filings, and market data.
+> - Every document is tagged with information-barrier labels (public, MNPI, deal team).
+> - Users can only retrieve documents allowed for their side of the wall.
+> - All queries and answers logged for surveillance.
+>
+> **Probe:** Retrieval must filter by **barrier group** before search — MNPI documents are in separate indexes that only "inside" users can access. No shared caches or memory across the wall. Surveillance logs are reviewed for possible leaks.
+
 **Q10. Design an AI system for financial-statement analysis.**
 *Constraints:* 10-Ks, 10-Qs, earnings transcripts; numerical accuracy is non-negotiable; 50K companies.
 *Probe:* How do you guarantee a number in the answer matches the number in the filing?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Parse filings into structured data (XBRL where available) and store numbers in a database.
+> - The LLM answers using tools that **query the structured data**, not by reading numbers from text.
+> - Calculations are done in code.
+> - Every number in the answer links to its source cell or filing location.
+>
+> **Probe:** After generation, a checker extracts every number from the answer and verifies it against the database/filing. If any does not match, the answer is blocked or corrected.
 
 **Q11. Design a customer-facing banking chatbot with transactional capability.**
 *Constraints:* Can move money, 8M customers, fraud risk, accessibility, 12 languages.
 *Probe:* Design the authentication step-up and the transaction confirmation flow.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Customer logs in to the app (strong authentication).
+> - The chatbot handles questions and can start transactions through secure APIs.
+> - Supports 12 languages and screen readers.
+> - Fraud checks on every transaction.
+>
+> **Probe:** Viewing balances needs normal login. **Moving money** triggers step-up authentication (biometric or one-time code). Before executing, the bot shows a clear confirmation ("Send $200 to John Smith, account ending 1234?") and the customer must confirm. Limits and fraud scoring apply; unusual transfers go to manual review.
+
 **Q12. Design an AI assistant for a bank's internal audit function.**
 *Constraints:* Reads control documentation, test evidence, and prior findings; auditors must be able to cite the AI's basis.
 *Probe:* What happens when the assistant is wrong and an audit conclusion depended on it?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over control documentation, test evidence, and past findings.
+> - Every answer includes **citations** to the exact documents and pages.
+> - The assistant helps draft test steps and summarize evidence, but auditors make the conclusions.
+> - Logging of questions and answers.
+>
+> **Probe:** The auditor is responsible for checking the cited evidence. If the assistant was wrong, the citations show what it relied on, so the error can be traced and the conclusion revised. Auditors must verify AI output before using it, and the audit methodology should say so.
 
 **Q13. Design an AI collections assistant.**
 *Constraints:* FDCPA compliance, tone constraints, hardship detection, outbound communication.
 *Probe:* How does the system detect vulnerability and hand off to a human?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - The assistant drafts messages using approved templates and tone rules.
+> - Compliance rules in code: allowed contact times, frequency limits, required disclosures, no threats.
+> - Classifier checks every outgoing message.
+>
+> **Probe:** Detect vulnerability signals in customer replies (job loss, illness, hardship, distress words). When detected, stop automated outreach and send the case to a trained human agent with a summary, plus offer hardship options.
+
 **Q14. Design an AI system for KYC document verification.**
 *Constraints:* Multimodal (IDs, utility bills), 40 countries, forgery detection, 15-minute SLA.
 *Probe:* What is the failure cost asymmetry, and how does it shape thresholds?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Customers upload ID and utility bill images.
+> - Models extract data (name, address, dates) and check document templates per country.
+> - Forgery detection (image tampering, template mismatch) and face match with a selfie.
+> - Clear passes are approved automatically; unclear cases go to human reviewers within the 15-minute SLA.
+>
+> **Probe:** Letting a fraudster in is very costly (money laundering, fines); wrongly rejecting a real customer is cheaper (they can retry or get human review). So set thresholds strict for auto-approval and send uncertain cases to humans.
+
 **Q15. Design an AI-powered treasury and cash-forecasting assistant.**
 *Constraints:* Reads ERP data, bank feeds, and market data; forecasts must be reproducible.
 *Probe:* Where do you refuse to use an LLM and use a model that is auditable instead?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Pull data from ERP, bank feeds, and market data into a data warehouse.
+> - Forecasts are made by **statistical/time-series models** that are versioned and reproducible.
+> - The LLM explains the forecast, answers questions, and summarizes changes.
+>
+> **Probe:** Use an auditable model (time-series or regression) for the **numbers**. Use the LLM only for explanations and Q&A. LLMs are not reproducible enough to produce official forecasts.
+
+<a id="s16-2"></a>
 
 ## 16.2 Healthcare & Life Sciences (Q16–Q30)
 
@@ -11322,61 +12038,206 @@
 *Constraints:* HIPAA, EHR integration, clinician time is the scarcest resource, patient safety.
 *Probe:* What does the system do when it is not confident, and how does that appear in the clinical workflow?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - HIPAA-compliant setup (BAAs, encryption, access logs).
+> - EHR integration (FHIR APIs) for patient context.
+> - Features: summarize patient history, answer questions from clinical guidelines with citations, draft notes.
+> - Fast, embedded in the EHR workflow.
+>
+> **Probe:** When unsure, it says so clearly ("Not enough information" or "Low confidence — please verify") and shows the sources. It never presents guesses as facts. In the UI, low-confidence items are visually marked and require clinician confirmation.
+
 **Q17. Design an AI clinical-documentation system (ambient scribe).**
 *Constraints:* Real-time audio, 20-minute encounters, must produce a billable note, physician review required.
 *Probe:* Design the correction loop and how errors are prevented from entering the chart.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Record the visit with patient consent; stream audio to speech-to-text.
+> - An LLM turns the transcript into a structured note (SOAP format) and suggests billing codes.
+> - The physician reviews and edits the note before signing.
+> - Store edits to improve quality.
+>
+> **Probe:** Nothing goes into the chart without physician sign-off. The draft highlights uncertain parts and links each statement to the transcript. Physician edits are tracked; common errors become test cases and prompt fixes.
 
 **Q18. Design an AI system for prior-authorization processing.**
 *Constraints:* Payer rules vary by plan, 300K requests/month, denials are legally consequential.
 *Probe:* Which decisions may be automated, and what is the appeals architecture?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Extract request details from documents.
+> - Match against payer rules (stored as structured rules where possible).
+> - Auto-approve clear cases that meet all criteria.
+> - Anything that might be denied goes to a clinical reviewer.
+>
+> **Probe:** **Approvals** can be automated when criteria are clearly met. **Denials** should always be made by a qualified human. Appeals: every decision has a stored explanation, and patients/providers can appeal to a human reviewer with all evidence.
+
 **Q19. Design a patient-facing symptom-triage assistant.**
 *Constraints:* Cannot diagnose, must escalate emergencies within seconds, 8 languages, low health literacy.
 *Probe:* Design the emergency-detection path and its false-negative budget.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - A simple, friendly chat in 8 languages using plain words.
+> - Asks structured questions about symptoms.
+> - Gives care-level guidance (self-care, see a doctor, urgent care, emergency) — never a diagnosis.
+>
+> **Probe:** Emergency detection runs **first** on every message: keyword rules + a classifier for signs like chest pain, trouble breathing, stroke signs, or suicidal thoughts. If triggered, immediately show emergency numbers. The false-negative budget is near zero, so thresholds are set low — accepting more false alarms.
 
 **Q20. Design an AI assistant for clinical-trial matching.**
 *Constraints:* Patient records plus 60K trial protocols with complex eligibility criteria.
 *Probe:* Structured matching versus LLM reasoning — where is the boundary?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Extract structured eligibility criteria from trial protocols (age, diagnosis, lab values) into a database.
+> - Extract structured patient data from records.
+> - Structured matching filters trials.
+> - The LLM handles complex, free-text criteria and explains matches.
+> - Clinicians confirm.
+>
+> **Probe:** Use **structured matching** for clear criteria (age, lab ranges, diagnosis codes) — it is exact and fast. Use **LLM reasoning** only for complex text criteria ("no history of significant cardiac disease") and explanation.
+
 **Q21. Design an AI system for medical-coding automation.**
 *Constraints:* ICD-10 and CPT, audit exposure, coder-in-the-loop, 1M encounters/year.
 *Probe:* How do you measure and monitor accuracy well enough to satisfy a compliance officer?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - LLM reads encounter notes and suggests ICD-10 and CPT codes with supporting text.
+> - Coders review and accept or change codes.
+> - High-confidence, simple cases can be fast-tracked.
+>
+> **Probe:** Measure accuracy by comparing suggested codes with coder-final codes, and by regular audits of samples by expert auditors. Track accuracy per code type, monitor monthly, and alert on drops. Report to compliance with sample sizes and error types.
 
 **Q22. Design an AI research assistant for a pharmaceutical R&D organization.**
 *Constraints:* 20 years of internal studies, external literature, IP sensitivity, chemical nomenclature.
 *Probe:* Why does standard embedding retrieval fail here, and what do you build instead?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Index internal studies and external literature with metadata (compound, target, date).
+> - Add **chemical-aware search**: structure search (SMILES, similarity), synonym lists for compound names and codes.
+> - Hybrid keyword + semantic search.
+> - Strict access controls for confidential IP.
+>
+> **Probe:** Standard embeddings do not understand chemical names, codes, and structures — similar-looking names can be very different molecules. Build entity recognition for compounds, a synonym dictionary, chemical structure search, and keyword search for exact codes.
+
 **Q23. Design an AI system for pharmacovigilance (adverse-event detection).**
 *Constraints:* Multi-source intake, regulatory reporting deadlines, no missed serious events.
 *Probe:* Design for recall over precision — and quantify the operational cost of that choice.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Ingest reports from many sources (calls, emails, social media, literature).
+> - Classifier flags possible adverse events with **high recall**.
+> - LLM extracts key fields (drug, event, patient, reporter).
+> - Humans review all flagged cases; serious cases are prioritized by deadline.
+>
+> **Probe:** Set low thresholds so almost nothing is missed. This means many false positives — for example, reviewers may need to look at 5× more cases. Plan staffing for that, and use AI to make each review faster.
 
 **Q24. Design an AI assistant for hospital revenue-cycle management.**
 *Constraints:* Denials, appeals, payer contracts, 40 payers with different rules.
 *Probe:* Where does an agent take autonomous action versus draft for review?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze denials, match them to payer contracts and rules.
+> - Draft appeal letters with evidence.
+> - Track deadlines.
+>
+> **Probe:** **Autonomous:** gathering documents, checking claim status, fixing simple data errors and resubmitting under clear rules. **Draft for review:** appeal letters, contract disputes, and anything involving money or medical judgment.
+
 **Q25. Design an AI system for radiology report summarization and follow-up tracking.**
 *Constraints:* Missed follow-ups are a patient-safety event, integration with PACS and EHR.
 *Probe:* Design the closed-loop tracking and the escalation ladder.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - LLM reads radiology reports and extracts follow-up recommendations (what, when).
+> - Creates tracked tasks in the EHR.
+> - Monitors if the follow-up happened.
+>
+> **Probe:** Closed loop: recommendation → task created → reminders to the ordering doctor → if not scheduled by the due date, escalate to a nurse navigator → then to department leadership. Every step is logged until closed.
 
 **Q26. Design a medical-knowledge assistant for nurses at the bedside.**
 *Constraints:* Sub-second answers, mobile, hands-busy, must cite the source protocol.
 *Probe:* How does the UX change the architecture?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Mobile app with voice input and short spoken or on-screen answers.
+> - RAG over hospital protocols, with citations.
+> - Pre-computed answers and caching for common questions.
+>
+> **Probe:** Hands-busy and mobile means: voice input/output, very short answers, a fast model, local caching, and one-tap "show the source protocol." This pushes the architecture toward speed and simplicity.
+
 **Q27. Design an AI system for payer claims adjudication support.**
 *Constraints:* 4M claims/month, policy documents, state mandates, appeal rights.
 *Probe:* Design the explainability artifact attached to every automated decision.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Rules engines adjudicate standard claims.
+> - The LLM helps with complex cases: reading policy documents and medical records, summarizing, and suggesting decisions.
+> - Humans decide on denials.
+>
+> **Probe:** Each automated decision carries a record: claim details, rules applied, policy sections cited, data used, decision, and appeal instructions — in plain language.
 
 **Q28. Design an AI assistant for genomics data interpretation.**
 *Constraints:* Structured variant data plus literature, uncertainty is inherent, clinician-facing.
 *Probe:* How do you represent and communicate uncertainty without being useless?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Structured variant data from labs, linked to databases (for example ClinVar).
+> - RAG over literature with citations.
+> - The assistant summarizes evidence for each variant.
+>
+> **Probe:** Use standard categories (pathogenic, likely pathogenic, uncertain, benign) with evidence counts and sources. Say clearly what is known and unknown, and what would change the classification. Do not hide uncertainty; make it clear and useful.
+
 **Q29. Design an AI system for medical-device field-service support.**
 *Constraints:* Technicians on-site, intermittent connectivity, regulated maintenance records.
 *Probe:* Design for offline and degraded-connectivity operation.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Mobile app with manuals and troubleshooting steps cached on the device.
+> - A small on-device model or offline search for basic help.
+> - Maintenance records saved locally and synced when online.
+>
+> **Probe:** Download needed content before the visit. Work fully offline for core tasks. Queue records and sync later with conflict handling. Use cloud AI only when connected.
+
 **Q30. Design an AI system for public-health surveillance across 12 data sources.**
 *Constraints:* Privacy-preserving, near-real-time signal detection, false alarms are politically costly.
 *Probe:* Design the confidence threshold and the human validation gate.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Ingest data from 12 sources (hospitals, labs, pharmacies), de-identified.
+> - Statistical models detect unusual patterns.
+> - The LLM summarizes signals and context.
+> - Epidemiologists validate before any alert.
+>
+> **Probe:** Use statistical confidence thresholds plus multiple sources agreeing. Every possible alert goes to human experts before public release, because false alarms damage trust.
+
+<a id="s16-3"></a>
 
 ## 16.3 Legal & Compliance (Q31–Q40)
 
@@ -11384,41 +12245,133 @@
 *Constraints:* 4M documents, privilege protection, citation accuracy is existential, 200 attorneys.
 *Probe:* How do you guarantee a cited case or clause actually exists and says what is claimed?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Index 4M documents with permissions (matter, client, privilege).
+> - RAG with citations to exact pages.
+> - Access only to the attorney's matters.
+>
+> **Probe:** After generation, check each citation automatically: the cited document exists in the index and the quoted text appears in it. For case law, verify against a legal database. Unverified citations are removed or flagged.
+
 **Q32. Design an AI contract-review system.**
 *Constraints:* 40 contract types, playbook-based redlining, negotiation history, deviation flagging.
 *Probe:* How does the system learn a firm's playbook without fine-tuning on privileged data?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Store the firm's playbook as structured rules and examples (preferred clauses, fallbacks, red lines).
+> - Compare each contract clause with the playbook using retrieval and LLM reasoning.
+> - Suggest redlines and flag deviations.
+>
+> **Probe:** Use **retrieval and prompts**: put the playbook and approved past clauses in a searchable store and include relevant parts in the prompt. No fine-tuning on privileged data needed.
 
 **Q33. Design an AI system for eDiscovery review.**
 *Constraints:* 12M documents, defensibility, privilege detection, court-admissible process.
 *Probe:* What makes an AI-assisted review defensible to opposing counsel?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Process 12M documents, deduplicate, and use AI to rank relevance (technology-assisted review).
+> - Detect privileged documents for human review.
+> - Track every decision.
+>
+> **Probe:** Defensibility comes from a documented, validated process: sampling to measure recall and precision, statistical validation, human review of key decisions, and full logs — so opposing counsel can see how it was done.
+
 **Q34. Design an AI assistant for regulatory filing preparation.**
 *Constraints:* Strict formats, deadlines, cross-references, multi-author collaboration.
 *Probe:* Design the validation layer that runs before submission.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Templates for each filing.
+> - AI drafts sections from source data.
+> - Collaborative editing with tracked changes.
+> - Validation layer before submission.
+>
+> **Probe:** Validation checks: correct format and schema, required sections present, numbers match source data, cross-references point to existing sections, and deadlines tracked. Failed checks block submission.
 
 **Q35. Design an AI system for compliance-policy Q&A across 2,000 policies.**
 *Constraints:* Policies conflict, jurisdictional variation, answers become evidence.
 *Probe:* Design the conflict-resolution and escalation policy.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Index all policies with metadata (jurisdiction, effective date, owner, authority level).
+> - RAG answers with citations.
+>
+> **Probe:** Rules: specific beats general, local jurisdiction applies, newer beats older, higher authority wins. If the conflict cannot be resolved by rules, the system shows both policies and escalates to the compliance owner. All answers are logged.
+
 **Q36. Design an AI system for patent prior-art search.**
 *Constraints:* Technical language, claim-level analysis, 140M patents, recall matters more than precision.
 *Probe:* Why is chunk-level RAG insufficient, and what replaces it?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Parse patents into **claims** and individual claim elements.
+> - Search at the element level with hybrid search and classification codes.
+> - Compare each element of the new invention with prior art.
+>
+> **Probe:** Prior art must match **each claim element**, and the evidence may be spread across different parts of a document. Chunk-level RAG returns isolated passages. Instead use claim-element matching, full-document analysis, and citation-network search.
 
 **Q37. Design an AI assistant for a corporate legal department's intake and triage.**
 *Constraints:* 3,000 requests/month from the business, routing, urgency detection, self-service deflection.
 *Probe:* Design the deflection measurement and the escalation guardrail.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Intake form/chat classifies requests by type and urgency.
+> - Self-service answers for common questions (NDAs, templates).
+> - Routes the rest to the right attorney team.
+>
+> **Probe:** Measure deflection by requests solved without attorney involvement **and not re-opened later**. Guardrails: urgent or high-risk topics (litigation, regulators) always go to attorneys.
+
 **Q38. Design an AI system for litigation-outcome analysis and case strategy.**
 *Constraints:* Historical case data, jurisdiction-specific, advice boundaries, attorney oversight.
 *Probe:* How do you keep the system from producing confident predictions it cannot support?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Historical case data by jurisdiction, judge, and case type.
+> - Statistical analysis with confidence ranges.
+> - LLM summarizes similar cases.
+>
+> **Probe:** Only show predictions with enough similar cases, always with ranges and sample sizes. Say "not enough data" when needed. Attorneys review everything; the system supports strategy rather than giving advice.
 
 **Q39. Design an AI system for third-party risk and vendor-contract monitoring.**
 *Constraints:* 4,000 vendors, contract obligations, renewal dates, breach notification clauses.
 *Probe:* Design the obligation-extraction pipeline and its accuracy verification.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Extract obligations from vendor contracts: renewal dates, notice periods, breach notification clauses, SLAs.
+> - Store as structured data with calendar alerts.
+>
+> **Probe:** LLM extraction with source quotes → validation rules (dates make sense) → human review of a sample and all high-risk contracts → measure accuracy and improve.
+
 **Q40. Design an AI system for privacy-request (DSAR) fulfillment.**
 *Constraints:* 30-day statutory deadline, data across 60 systems, redaction of third-party PII.
 *Probe:* Design the completeness proof — how do you know you found everything?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Map all 60 systems that hold personal data.
+> - Connectors search each system by the person's identifiers.
+> - Collect, redact third-party PII, and assemble the response.
+> - Track the 30-day deadline.
+>
+> **Probe:** Use a data inventory that lists every system with personal data. Each system returns a result, even "no data found." The checklist must be complete before sending, and the log proves each system was searched.
+
+<a id="s16-4"></a>
 
 ## 16.4 Customer Support & Service (Q41–Q52)
 
@@ -11426,49 +12379,157 @@
 *Constraints:* 2M tickets/year, 40% deflection target, 14 languages, CSAT must not drop.
 *Probe:* Design the handoff to a human so the customer never repeats themselves.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI chat answers common questions using RAG over help articles and account data.
+> - Actions through tools (order status, returns).
+> - 14 languages.
+> - Monitor CSAT per topic and language.
+>
+> **Probe:** On handoff, send the human agent the **full conversation, a summary, customer info, and what was already tried**, so the customer does not repeat anything.
+
 **Q42. Design a voice AI agent for a contact center.**
 *Constraints:* Sub-800ms turn latency, barge-in, 6,000 concurrent calls, call recording compliance.
 *Probe:* Where does the latency budget actually go, and what do you cut first?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Streaming speech-to-text → LLM → streaming text-to-speech.
+> - Barge-in: detect when the caller speaks and stop the bot's speech.
+> - Scale to 6,000 calls with autoscaling.
+> - Recording consent and storage.
+>
+> **Probe:** Budget roughly: speech recognition (~200ms), LLM first token (~300ms), speech synthesis first audio (~150ms), network (~100ms). Cut first: use a faster/smaller LLM, stream everything, and place servers near telephony.
 
 **Q43. Design an AI agent-assist system for live human agents.**
 *Constraints:* Real-time suggestions during a call, agent must stay in control, 3,000 agents.
 *Probe:* What is the failure mode when the suggestion is wrong, and how do you measure trust?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Live transcription of calls.
+> - Real-time suggestions: answers, knowledge articles, next steps.
+> - Agents choose whether to use suggestions.
+>
+> **Probe:** A wrong suggestion may mislead the agent. Keep agents in control (suggestions, not actions). Measure trust: acceptance rate, edits, and agent feedback. Track quality of accepted suggestions.
+
 **Q44. Design an AI system for support-ticket auto-resolution.**
 *Constraints:* Can execute actions (password reset, refund under $50, order reschedule), audit required.
 *Probe:* Design the action-authorization tiers and the reversal path.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Classify tickets; for supported types, the agent performs actions through APIs.
+> - All actions logged.
+>
+> **Probe:** Tiers: password reset (auto, after identity check), refund under $50 (auto, within limits), order reschedule (auto with customer confirmation). Higher amounts or exceptions → human. Every action has a reversal path (cancel refund, restore order).
 
 **Q45. Design a self-service knowledge assistant for a consumer product.**
 *Constraints:* 30M users, public-facing, abuse resistance, brand-safety, cost per conversation under $0.04.
 *Probe:* How do you hit that cost target without gutting quality?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over public help content.
+> - Abuse protection: rate limits, bot detection, content filters.
+> - Brand-safety filters on outputs.
+>
+> **Probe:** $0.04 per conversation: use a small, cheap model for most questions, cache common answers, keep prompts short, retrieve fewer chunks, and route only hard questions to a bigger model.
+
 **Q46. Design an AI system for support-quality assurance.**
 *Constraints:* Scores 100% of conversations instead of 2%, coaching feedback, agent fairness.
 *Probe:* How do you validate the scorer against human QA before agents are evaluated by it?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - An LLM scores every conversation with a rubric (greeting, accuracy, empathy, resolution).
+> - Gives coaching feedback to agents.
+>
+> **Probe:** Compare AI scores with human QA scores on a large sample. Require strong agreement before use. Check fairness across agent groups. Let agents dispute scores, and keep humans in the loop for performance decisions.
 
 **Q47. Design an AI system that keeps a help center automatically up to date.**
 *Constraints:* Detects gaps from ticket volume, drafts articles, human approval, 6,000 articles.
 *Probe:* Design the loop that prevents documentation drift from re-appearing.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Cluster tickets by topic; find topics with many tickets and no good article.
+> - AI drafts new or updated articles.
+> - Human editors approve.
+>
+> **Probe:** Run it continuously: track ticket topics weekly, check articles linked to repeat tickets, and flag articles older than N months or affected by product changes for review.
+
 **Q48. Design an omnichannel AI assistant spanning chat, email, voice, and SMS.**
 *Constraints:* Unified conversation state, channel-appropriate formatting, handoff between channels.
 *Probe:* Where does conversation state live, and what is its consistency model?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - One conversation service shared by all channels.
+> - Channel adapters format output (short for SMS, spoken for voice, rich for chat).
+>
+> **Probe:** State lives in a **central conversation store** keyed by customer ID. Each message is appended in order. Strong consistency per conversation (one writer at a time) so channel switches see the latest state.
 
 **Q49. Design an AI escalation-prediction and churn-prevention system.**
 *Constraints:* Predicts which conversations will escalate, triggers intervention, avoids over-triggering.
 *Probe:* Design the intervention budget and the measurement of counterfactual impact.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Model predicts escalation risk using conversation signals (sentiment, repeats, wait time).
+> - Triggers interventions: senior agent, offer, callback.
+>
+> **Probe:** Set a budget for interventions per day. Measure real impact with a **control group** (similar conversations without intervention) to compare outcomes.
+
 **Q50. Design an AI system for a B2B technical-support organization.**
 *Constraints:* Deep product knowledge, log analysis, reproduction steps, engineer escalation.
 *Probe:* Design log ingestion and analysis that fits in a context budget.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over product docs and past tickets.
+> - Log analysis tools.
+> - Reproduction steps drafted; escalate to engineers with a summary.
+>
+> **Probe:** Do not send whole logs. Filter logs by time and error level, group repeated lines, extract key errors with code, and send only the relevant parts.
 
 **Q51. Design an AI assistant for field-service dispatch and troubleshooting.**
 *Constraints:* Mobile, poor connectivity, equipment manuals, parts availability, safety procedures.
 *Probe:* Design the offline capability and the sync model.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Mobile app with manuals, safety procedures, and parts info cached offline.
+> - AI troubleshooting guides.
+> - Dispatch system assigns jobs.
+>
+> **Probe:** Download job-relevant content before the trip. Work offline; queue updates and sync when online. Resolve conflicts by timestamps and server rules.
+
 **Q52. Design an AI system for proactive customer outreach.**
 *Constraints:* Detects at-risk accounts, drafts outreach, compliance with communication preferences.
 *Probe:* Design the consent and frequency-capping controls.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Risk scoring for accounts.
+> - AI drafts personalized outreach.
+> - Humans or rules approve sending.
+>
+> **Probe:** Check consent and preferences before every message. Frequency caps per customer (for example max 1 message per week). Respect opt-outs immediately. Log everything.
+
+<a id="s16-5"></a>
 
 ## 16.5 Enterprise Knowledge & Productivity (Q53–Q64)
 
@@ -11476,49 +12537,153 @@
 *Constraints:* 40,000 employees, 12 source systems, permission-aware, 50M documents, 15-minute freshness.
 *Probe:* Design permission enforcement so no answer ever leaks a document the user cannot open.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - 12 connectors with change events for the 15-minute freshness target.
+> - Ingestion pipeline (parse, chunk, embed) storing **permissions with every chunk**.
+> - Hybrid search + reranking + LLM answers with citations.
+> - Sharded index for 50M documents.
+>
+> **Probe:** Filter by the user's groups **inside the search query**, so restricted documents are never retrieved. Sync permission changes quickly, re-check access with the source system for top results, and fail closed (if unsure, hide it). Test with automated cross-user leak tests.
+
 **Q54. Design an AI-powered enterprise search across all company data.**
 *Constraints:* Structured and unstructured, 200M items, sub-second, personalized ranking.
 *Probe:* When does the system search versus answer, and who decides?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - One search layer over structured data (databases, via tools/SQL) and unstructured data (documents, via hybrid search).
+> - Personalization from role, team, and past behavior.
+> - Fast index and caching for sub-second results.
+>
+> **Probe:** Show **search results** by default (fast, cheap). Generate an **AI answer** when the query is a question (detected by a classifier) and good sources exist. The system decides; users can also click "Ask AI."
 
 **Q55. Design an AI meeting assistant.**
 *Constraints:* Transcription, summaries, action items, CRM/ticket integration, consent management.
 *Probe:* Design the consent and recording-policy enforcement across jurisdictions.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Transcribe meetings, summarize, extract action items.
+> - Push action items to CRM or ticket systems after user confirmation.
+>
+> **Probe:** Store consent rules per jurisdiction (one-party vs. all-party consent). Before recording, announce it and get consent from all participants when required. If someone objects, stop recording. Log consent.
+
 **Q56. Design an AI assistant for executive briefing preparation.**
 *Constraints:* Pulls from 15 systems, highly sensitive, 6 a.m. delivery, accuracy critical.
 *Probe:* Design the verification step before an executive sees a number.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Scheduled overnight job pulls data from 15 systems.
+> - Numbers come from **structured queries**, not the LLM.
+> - The LLM writes the narrative around those numbers.
+> - Delivered by 6 a.m.; strict access controls.
+>
+> **Probe:** Every number is checked automatically against its source system, with a link. Unusual changes (big jumps) are flagged. An analyst reviews the briefing before delivery for critical items.
 
 **Q57. Design an AI onboarding assistant for new employees.**
 *Constraints:* Role-specific, 30-day journey, HR + IT + policy + team knowledge.
 *Probe:* How does the assistant know what a specific new hire is entitled to see on day 1?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - A 30-day plan per role, with tasks and content.
+> - RAG over HR, IT, policy, and team docs.
+> - Reminders and progress tracking.
+>
+> **Probe:** Use the **HR system and identity groups**: the new hire's role, department, and start date decide their groups. The assistant only retrieves documents allowed for those groups on that day.
+
 **Q58. Design an AI system for internal policy and process automation.**
 *Constraints:* Expense approvals, access requests, procurement — real workflow actions.
 *Probe:* Design the approval architecture and the fraud controls.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Assistant collects details and submits requests through workflow tools.
+> - Rules check policies (limits, approved vendors).
+>
+> **Probe:** Approvals follow the company's approval matrix (amount and type → approver). The AI never approves its own requests. Fraud controls: duplicate detection, receipt checks, unusual-pattern alerts, and audits.
 
 **Q59. Design an AI research assistant for a strategy team.**
 *Constraints:* Internal data plus external web, multi-hour research tasks, cited deliverables.
 *Probe:* Design the long-running agent architecture and the intermediate-progress UX.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - A long-running agent in a durable workflow: plan → search internal and web → read → write → cite.
+> - Saves progress after each step.
+>
+> **Probe:** Show a live plan with checkboxes, sources found so far, and partial findings. Users can steer or stop. Notify when finished.
+
 **Q60. Design an AI document-generation system (proposals, SOWs, reports).**
 *Constraints:* Brand templates, approved language, data from CRM and finance, legal review.
 *Probe:* Design the approved-content library and how the model is constrained to it.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Templates and an **approved content library** (approved paragraphs, legal language).
+> - Data pulled from CRM and finance.
+> - The LLM assembles and personalizes.
+>
+> **Probe:** The model **selects and fills** approved blocks instead of writing freely. Legal text is inserted exactly (locked). A checker confirms all required clauses are present and unchanged.
 
 **Q61. Design an AI assistant for a global company's intranet in 18 languages.**
 *Constraints:* Source content is mostly English, answers must be in the user's language, translation quality matters.
 *Probe:* Translate the query, the documents, or the answer? Defend the choice.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Multilingual embeddings so questions in any language find English documents.
+> - Answer in the user's language.
+>
+> **Probe:** Translate the **answer** (or have the LLM answer directly in the user's language). Translating documents is costly; translating queries can lose meaning. Multilingual retrieval + answering in the user's language works well. For critical content, use human-reviewed translations.
+
 **Q62. Design an AI system for expertise location ("who knows about X?").**
 *Constraints:* Privacy-sensitive, derived from documents/tickets/code, 40,000 employees.
 *Probe:* What are the ethical and HR constraints, and how do they shape the design?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Build expertise profiles from documents, tickets, and code.
+> - Search by topic.
+>
+> **Probe:** Employees must be able to see and edit their profile, and opt out. Do not infer sensitive things (health, performance). Do not use it for performance evaluation. HR and legal review the design; works councils where needed.
 
 **Q63. Design an AI assistant that operates inside email and calendar.**
 *Constraints:* Drafts replies, schedules, prioritizes; extremely high injection exposure.
 *Probe:* Design the containment so a malicious email cannot cause an action.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Reads emails and calendar, drafts replies, suggests schedules.
+>
+> **Probe:** Email content is untrusted. The assistant can only **draft**; sending, accepting invites, or forwarding needs user confirmation. No access to other tools while processing an untrusted email. Block external links and data exfiltration.
+
 **Q64. Design an AI system for enterprise content lifecycle management.**
 *Constraints:* Detects stale, duplicate, and contradictory documents across 50M items; proposes actions.
 *Probe:* Design the human review workflow at that scale.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze all documents for staleness (age, no views), duplicates (similarity), and contradictions (LLM comparison).
+> - Propose actions: archive, merge, update.
+>
+> **Probe:** Group suggestions by owner; send each owner a short list of top issues. Auto-archive only very safe cases (old, unused, duplicates) with a grace period. Track completion.
+
+<a id="s16-6"></a>
 
 ## 16.6 Software Engineering & DevOps (Q65–Q76)
 
@@ -11526,49 +12691,144 @@
 *Constraints:* 4,000 engineers, 12,000 PRs/week, monorepo, signal-to-noise is the product.
 *Probe:* How do you prevent reviewer fatigue from false positives, and how do you measure it?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI reviews each PR, focusing on bugs, security, and important issues — not style nitpicks.
+> - Uses codebase context (related files, history).
+>
+> **Probe:** Only post high-confidence comments. Track: comment acceptance rate, comments marked "not useful," and resolved comments. Turn off rules with low acceptance.
+
 **Q66. Design an AI system for automated incident response.**
 *Constraints:* 900 services, on-call augmentation, can execute defined remediations, blameless postmortems.
 *Probe:* Design the autonomy boundary and the kill switch.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Agent detects incidents, gathers evidence, proposes fixes, and runs approved remediations.
+>
+> **Probe:** Autonomy only for a list of **safe, reversible** actions (restart, scale up). Everything else requires on-call approval. A kill switch disables all agent actions instantly.
 
 **Q67. Design an AI assistant for legacy-code modernization.**
 *Constraints:* 8M lines of COBOL, no documentation, behavior must be preserved, multi-year program.
 *Probe:* Design the verification strategy — how do you know the translation is correct?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI explains COBOL code, documents it, then translates module by module.
+> - Build tests from current behavior.
+>
+> **Probe:** Run the old and new code with the **same inputs** and compare outputs (characterization tests and parallel runs on real production data copies). Only switch modules when outputs match.
+
 **Q68. Design an AI test-generation and maintenance system.**
 *Constraints:* Generates and maintains tests, must not produce tests that pass vacuously.
 *Probe:* Design the mutation-based validation of generated tests.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI generates tests from code and specs and updates them when code changes.
+>
+> **Probe:** Use **mutation testing**: make small changes to the code (bugs). Good tests must fail. If a generated test still passes on mutated code, it is too weak and gets rejected.
 
 **Q69. Design an AI system for automated dependency and security-patch management.**
 *Constraints:* 3,000 repos, breaking-change detection, auto-PR, human merge.
 *Probe:* Design the risk classification that decides auto-merge versus review.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Scans repos for outdated dependencies; creates PRs with updates.
+> - Reads changelogs to detect breaking changes.
+> - Runs tests.
+>
+> **Probe:** Auto-merge only patch updates with passing tests and no breaking-change notes. Major updates or failing tests need human review. Security fixes are prioritized.
+
 **Q70. Design an AI assistant for SRE runbook execution.**
 *Constraints:* Production access, staged autonomy, audit, rollback for every action.
 *Probe:* Design graduated autonomy and how a runbook earns automation.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Runbooks as code with steps and checks.
+> - Agent runs steps with full logging and rollback.
+>
+> **Probe:** Stages: suggest only → run with approval → run automatically. A runbook earns automation after many successful approved runs with no problems.
 
 **Q71. Design an AI system for architecture-decision support.**
 *Constraints:* Reads ADRs, code, incidents, and org context; advises rather than decides.
 *Probe:* How do you keep the advice grounded in this company's reality rather than generic best practice?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over ADRs, code, incidents, and org docs.
+> - The assistant suggests options and trade-offs.
+>
+> **Probe:** Retrieve **company evidence** (past decisions, incidents, current tech stack) and require citations to it. Avoid generic advice without evidence.
+
 **Q72. Design an AI system for pull-request-to-production traceability and release notes.**
 *Constraints:* 200 deploys/day, multi-service, customer-facing release communication.
 *Probe:* Design the accuracy verification for customer-visible output.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Link PRs → builds → deploys automatically.
+> - AI writes release notes from PR descriptions.
+>
+> **Probe:** Customer-visible notes are drafted by AI, checked against the linked PRs (each item must trace to a merged change), and reviewed by a human before publishing.
 
 **Q73. Design an AI coding agent for a regulated environment.**
 *Constraints:* Cannot see production data, must produce auditable changes, SOX controls apply.
 *Probe:* Design the separation of duties when an agent writes code that another agent reviews.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Coding agent works only with test data, in a sandbox.
+> - Every change goes through PRs with full logs.
+>
+> **Probe:** The agent that writes code cannot approve it. A different reviewer (human required for SOX) approves. Logs show who wrote, reviewed, and approved.
+
 **Q74. Design an AI assistant for database performance tuning.**
 *Constraints:* Reads query plans and metrics, proposes indexes and rewrites, production risk.
 *Probe:* Design the safe-evaluation environment before any change reaches production.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze slow queries and plans; propose indexes and query rewrites.
+>
+> **Probe:** Test changes on a **production-like copy** of the database with replayed workloads. Measure performance. Apply to production only with approval and a rollback plan.
 
 **Q75. Design an AI system for API documentation generation and drift detection.**
 *Constraints:* 800 internal APIs, docs drift constantly, consumers depend on accuracy.
 *Probe:* Design the drift detection that compares docs against actual behavior.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Generate docs from code and API specs.
+> - Run regularly.
+>
+> **Probe:** Compare docs with real behavior: API specs from code, contract tests, and observed traffic. Flag differences and open tickets.
+
 **Q76. Design an AI system for developer onboarding to a large codebase.**
 *Constraints:* 8M-line monorepo, answers questions about code, architecture, and history.
 *Probe:* How do you use git history and incident data as retrieval sources?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - RAG over code, docs, git history, and incidents.
+>
+> **Probe:** Index commit messages and PR discussions (the "why" behind code) and incident reports (what broke and why). Link them to files, so answers explain the history.
+
+<a id="s16-7"></a>
 
 ## 16.7 Sales, Marketing & CRM (Q77–Q88)
 
@@ -11576,49 +12836,141 @@
 *Constraints:* 6,000 sellers, Salesforce + email + calendar + call recordings, per-seller data isolation.
 *Probe:* Design the data model that makes "what should I do next on this account?" answerable.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Combine CRM records, emails, meetings, and call notes per account.
+> - Each seller sees only their accounts.
+>
+> **Probe:** An **account timeline** joining all activities, contacts, opportunity stage, and open tasks. The assistant reads this timeline to recommend next steps.
+
 **Q78. Design an AI system for sales-call analysis and coaching.**
 *Constraints:* 40,000 calls/month, multi-speaker, coaching fairness, recording consent.
 *Probe:* Design the scoring validation and the appeals process for sellers.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Transcribe calls, separate speakers, score using a rubric.
+>
+> **Probe:** Validate scores against expert managers on samples. Check fairness across groups. Sellers can see and dispute scores; a manager reviews disputes.
 
 **Q79. Design an AI system for lead scoring and routing.**
 *Constraints:* 200K leads/month, explainable scores, feedback loop from closed-won data.
 *Probe:* Where should this be an LLM at all versus a classical model?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Score leads using features from CRM data.
+> - Route by score and territory.
+>
+> **Probe:** Use a **classical ML model** for scoring — it is cheaper, explainable, and learns from closed-won data. Use an LLM only to extract features from text (emails, notes) or explain scores.
+
 **Q80. Design an AI assistant for RFP response generation.**
 *Constraints:* 4,000-question RFPs, approved answer library, SME review, 5-day turnaround.
 *Probe:* Design the answer-library curation and the staleness controls.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Library of approved answers.
+> - AI matches RFP questions to library answers and drafts the rest.
+> - SMEs review.
+>
+> **Probe:** Each library answer has an owner and an expiry date. Old answers are flagged for review. Track usage to focus on popular answers.
 
 **Q81. Design an AI system for personalized marketing content at scale.**
 *Constraints:* 200 segments, brand compliance, legal review, 12 markets.
 *Probe:* Design the brand-safety gate and the human approval sampling.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Generate content per segment and market from templates and brand guides.
+>
+> **Probe:** Automatic checks for brand rules, banned claims, and required disclaimers. Human approval for a sample, plus all new templates and sensitive markets.
+
 **Q82. Design an AI system for competitive intelligence.**
 *Constraints:* Public sources only, must not fabricate, weekly briefings, 40 competitors.
 *Probe:* Design source verification and the handling of contradictory reports.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Collect public sources; summarize weekly with citations.
+>
+> **Probe:** Every claim must link to a source. Prefer trusted sources. When reports contradict, show both and mark them as uncertain.
 
 **Q83. Design an AI assistant for account planning and territory strategy.**
 *Constraints:* CRM + financial data + news + relationship graph, quarterly cadence.
 *Probe:* Design the data-freshness policy per source type.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Combine CRM, financial, news, and relationship data.
+>
+> **Probe:** CRM data: daily. Financial data: after each report. News: daily. Relationship graph: weekly. Show the last-updated date in every plan.
+
 **Q84. Design an AI system for pricing and quote generation.**
 *Constraints:* Complex product catalog, approval thresholds, margin protection, CPQ integration.
 *Probe:* Which parts must remain deterministic, and why?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI helps configure quotes and explain options.
+> - CPQ system calculates prices.
+>
+> **Probe:** Prices, discounts, margin checks, and approval thresholds must stay **deterministic** (rules), because they must be exact, consistent, and auditable.
 
 **Q85. Design an AI system for customer-health scoring and expansion signals.**
 *Constraints:* Product telemetry, support tickets, invoices, sentiment; explainable to CSMs.
 *Probe:* Design the explanation artifact that makes a score actionable.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Combine telemetry, tickets, invoices, and sentiment into a score.
+>
+> **Probe:** Show the score with its **top reasons** (for example "usage down 30%," "3 open critical tickets") and suggested actions.
+
 **Q86. Design an AI system for email-campaign optimization.**
 *Constraints:* Generates variants, respects deliverability rules, measures lift, avoids spam triggers.
 *Probe:* Design the experimentation framework and the stopping rule.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI writes variants; spam checks; A/B tests.
+>
+> **Probe:** Pick a main metric (for example click rate). Decide sample size before the test. Stop when significance is reached or the planned sample is done.
 
 **Q87. Design an AI assistant for partner and channel enablement.**
 *Constraints:* 2,000 partners, tiered content access, co-branded output, partner data isolation.
 *Probe:* Design multi-tenant content permissions.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Partner portal with AI help.
+> - Content tagged by partner tier.
+>
+> **Probe:** Each partner is a tenant. Content access is filtered by tier and partner ID. Partner data is kept separate per tenant.
+
 **Q88. Design an AI system for voice-of-customer analysis.**
 *Constraints:* Reviews, tickets, surveys, calls, social; 4M items/quarter; theme stability over time.
 *Probe:* How do you keep themes comparable quarter over quarter as the model changes?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Collect feedback from all channels; cluster into themes; summarize.
+>
+> **Probe:** Keep a **fixed theme list** (taxonomy). Classify new items into existing themes. Review new themes before adding. Re-run old data when the model changes.
+
+<a id="s16-8"></a>
 
 ## 16.8 HR & Talent (Q89–Q96)
 
@@ -11626,33 +12978,92 @@
 *Constraints:* Bias and fairness regulation (NYC LL144, EU AI Act), 200K applications/year, candidate experience.
 *Probe:* What may the AI decide, what may it only rank, and what must it never touch?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI helps write job descriptions, answer candidate questions, and summarize applications.
+> - Bias audits as required by law.
+>
+> **Probe:** AI may handle scheduling and FAQs. It may **rank or summarize** only with audits and human review. It must **never** make final hiring or rejection decisions automatically or use protected characteristics.
+
 **Q90. Design an AI assistant for employee HR questions.**
 *Constraints:* Policy documents plus personal records, sensitive topics, escalation to HR business partners.
 *Probe:* Design the sensitive-topic detection and the human handoff.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Answers policy questions and personal questions (from HR systems).
+>
+> **Probe:** Detect sensitive topics (harassment, discrimination, health, mental health, legal issues). For these, show supportive messages and connect the employee to an HR business partner or hotline.
 
 **Q91. Design an AI system for internal mobility and skills matching.**
 *Constraints:* Skills inference from work artifacts, employee consent, manager visibility rules.
 *Probe:* Design the consent model and the opt-out.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Infer skills from work artifacts; match employees to roles.
+>
+> **Probe:** Employees **opt in** to have skills inferred. They can see and edit their profile. Managers only see what the employee chooses to share.
+
 **Q92. Design an AI system for performance-review support.**
 *Constraints:* Drafts from evidence, bias mitigation, manager ownership, legal defensibility.
 *Probe:* How do you prevent the AI from encoding existing bias in the evidence?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI drafts reviews from evidence (goals, feedback, achievements).
+>
+> **Probe:** Check drafts for biased language. Compare across groups. Managers own and edit the final review. Use clear evidence and avoid personality judgments.
 
 **Q93. Design an AI system for workforce planning and attrition risk.**
 *Constraints:* Aggregate-only outputs, privacy law, works councils in EU.
 *Probe:* Design the aggregation threshold and the privacy review.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze trends to forecast staffing and attrition risk.
+>
+> **Probe:** Show only group-level results with a minimum group size (for example 10+ people). Privacy and legal review, plus works council approval in the EU.
+
 **Q94. Design an AI learning and development recommendation system.**
 *Constraints:* 40,000 employees, skills taxonomy, course catalog, measurable outcomes.
 *Probe:* Design the outcome measurement rather than the engagement metric.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Recommend courses based on skills gaps and goals.
+>
+> **Probe:** Measure real outcomes: skills gained (assessments), promotions, performance changes — not just clicks or course completions.
 
 **Q95. Design an AI assistant for compensation planning.**
 *Constraints:* Highly confidential, benchmark data, pay-equity analysis, manager-facing.
 *Probe:* Design the access controls and the audit trail.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Compensation planning with benchmarks and pay-equity checks.
+>
+> **Probe:** Strict access: managers see only their team. Full audit trail of all views and changes.
+
 **Q96. Design an AI system for employee-relations case management.**
 *Constraints:* Investigations, confidentiality, legal privilege, no automated conclusions.
 *Probe:* Where do you refuse to apply AI at all, and how do you justify that to a sponsor?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI helps with case admin: scheduling, document organization, transcription.
+>
+> **Probe:** No AI for conclusions or judgments about people — explain to the sponsor that these decisions affect careers and legal outcomes, and need human judgment and accountability.
+
+<a id="s16-9"></a>
 
 ## 16.9 Retail & E-commerce (Q97–Q106)
 
@@ -11660,25 +13071,68 @@
 *Constraints:* 8M SKUs, inventory-aware, personalized, 40M monthly users, sub-second.
 *Probe:* Design the retrieval so it never recommends an out-of-stock item.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Product search with hybrid retrieval + personalization.
+> - Real-time inventory data.
+>
+> **Probe:** Filter out out-of-stock items **during retrieval** using a live inventory filter, and re-check availability right before showing.
+
 **Q98. Design an AI system for product-catalog enrichment.**
 *Constraints:* 8M SKUs from 4,000 suppliers, inconsistent attributes, multilingual, images.
 *Probe:* Design the quality gate before enriched data reaches the storefront.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI extracts attributes from supplier data and images; normalizes and translates.
+>
+> **Probe:** Validate attributes against rules and the category schema. Low-confidence items go to human review. Sample-check before publishing.
 
 **Q99. Design an AI system for review summarization and Q&A.**
 *Constraints:* 400M reviews, fake-review resistance, legal constraints on claims.
 *Probe:* Design the manipulation resistance.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Summarize reviews and answer questions from reviews.
+>
+> **Probe:** Use only verified-purchase reviews, filter fake reviews with detection models, and summarize patterns from many reviews (not single ones).
+
 **Q100. Design an AI assistant for merchandising and assortment decisions.**
 *Constraints:* Sales data, trends, supplier data, seasonal, 200 categories.
 *Probe:* Where does the LLM add value over existing analytics, honestly?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI assistant on top of existing analytics.
+>
+> **Probe:** Honestly, the LLM adds value by explaining data in plain language, answering ad-hoc questions, and summarizing trends and supplier info. The forecasts and math should still come from analytics models.
 
 **Q101. Design an AI system for returns and refund automation.**
 *Constraints:* Policy rules, fraud detection, 400K returns/month, customer experience.
 *Probe:* Design the fraud-versus-friction trade-off.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Rules check return eligibility; fraud models score risk.
+>
+> **Probe:** Low-risk returns: instant approval (good experience). High-risk: extra checks. Balance by measuring fraud losses vs. customer satisfaction.
+
 **Q102. Design an AI system for dynamic pricing support.**
 *Constraints:* Competitor data, margin rules, legal constraints on price discrimination.
 *Probe:* Which decisions must remain rules-based for legal reasons?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI analyzes competitor data and suggests prices.
+>
+> **Probe:** Final prices, legal limits, and anti-discrimination rules must stay **rules-based** for legal reasons and consistency.
 
 **Q103. Design an AI system for visual search and outfit recommendation.**
 *Constraints:* Multimodal, 8M product images, sub-second, mobile.
@@ -11695,6 +13149,8 @@
 **Q106. Design an AI system for personalized promotions.**
 *Constraints:* Margin protection, fairness, consent, 40M customers, real-time eligibility.
 *Probe:* Design the fairness constraint and how you test for it.
+
+<a id="s16-10"></a>
 
 ## 16.10 Manufacturing, Energy & Supply Chain (Q107–Q116)
 
@@ -11738,6 +13194,8 @@
 *Constraints:* Regulated reporting, near-miss detection, multi-site, root-cause support.
 *Probe:* Design the human validation before any regulatory submission.
 
+<a id="s16-11"></a>
+
 ## 16.11 Travel, Hospitality & Transportation (Q117–Q124)
 
 **Q117. Design an AI travel planner.**
@@ -11771,6 +13229,8 @@
 **Q124. Design an AI system for freight-booking and rate quoting.**
 *Constraints:* Real-time capacity, multi-modal, contract versus spot rates, margin rules.
 *Probe:* Design the quote-validity and commitment model.
+
+<a id="s16-12"></a>
 
 ## 16.12 Public Sector, Education & Nonprofit (Q125–Q134)
 
@@ -11814,6 +13274,8 @@
 *Constraints:* Code compliance, plan review, statutory timelines, appeal rights.
 *Probe:* Design the human-decision boundary for a legally binding determination.
 
+<a id="s16-13"></a>
+
 ## 16.13 Media, Content & Communications (Q135–Q142)
 
 **Q135. Design a multilingual chatbot for a global consumer brand.**
@@ -11848,6 +13310,8 @@
 *Constraints:* 200K hours of media, speaker diarization, searchable, rights-aware.
 *Probe:* Design the multimodal index and its cost model.
 
+<a id="s16-14"></a>
+
 ## 16.14 Data, Analytics & Platform (Q143–Q150)
 
 **Q143. Design a natural-language-to-SQL system for enterprise analytics.**
@@ -11881,12 +13345,18 @@
 **Q150. 🔴 Grand capstone — design a unified enterprise AI platform** serving 12 of the scenarios above for a 60,000-person multinational.
 *Constraints:* Shared gateway, RAG, agent runtime, MCP layer, evaluation, observability, governance; 4 regions with EU and India residency; 99.95% availability; SOC 2 + GDPR + HIPAA for one business unit; 80 consuming teams; $12M annual budget; 24-month horizon.
 *Probe:* Present it as a 45-minute architecture review: reference architecture, build sequence, org model, top five risks, and what you would explicitly not build.
+[↑ Back to contents](#contents)
+
+<a id="domain-17"></a>
+
 # Domain 17 — AI Failure Scenarios (40 Questions)
 
 > **Format:** These are *incident* questions. The interviewer plays the incident commander and escalates every 3 minutes.
 > **Expected answer shape:** Detect → Contain → Communicate → Recover → Prevent. Candidates who jump straight to the permanent fix are failing the exercise.
 
 ---
+
+<a id="s17-1"></a>
 
 ## 17.1 Vector Database Outage (Q1–Q5)
 
@@ -11899,6 +13369,8 @@
 **Q4.** A vector index shard is corrupted and serving wrong results for 8% of queries. You cannot tell which 8%. What do you do?
 
 **Q5.** Your managed vector provider announces a 6-hour maintenance window with no failover. Design the plan.
+
+<a id="s17-2"></a>
 
 ## 17.2 LLM Provider Downtime (Q6–Q11)
 
@@ -11914,6 +13386,8 @@
 
 **Q11.** Your provider suffers a security incident and asks you to rotate all keys immediately. Design the response across 40 services.
 
+<a id="s17-3"></a>
+
 ## 17.3 Token Overflow (Q12–Q16)
 
 **Q12.** An agent run fails at step 34 with a context-length error after 20 minutes of work. Design the recovery and the prevention.
@@ -11925,6 +13399,8 @@
 **Q15.** A tool returns 2M tokens of output. Design the guard and what the model sees instead.
 
 **Q16.** Reasoning tokens push you over the limit unpredictably. Design the budget management.
+
+<a id="s17-4"></a>
 
 ## 17.4 Prompt Injection Attack (Q17–Q21)
 
@@ -11938,6 +13414,8 @@
 
 **Q21.** Your injection classifier is blocking 6% of legitimate traffic after a tuning change. Balance the security and availability response.
 
+<a id="s17-5"></a>
+
 ## 17.5 Hallucination Incidents (Q22–Q26)
 
 **Q22.** Your assistant told 300 customers an incorrect refund policy over two days. Design the response — technical, customer, and legal.
@@ -11949,6 +13427,8 @@
 **Q25.** Your citations point to real documents that do not support the claims. Design detection and the emergency mitigation.
 
 **Q26.** A regulated output contained a fabricated legal citation. Design the disclosure and the systemic fix.
+
+<a id="s17-6"></a>
 
 ## 17.6 Rate Limits and Capacity (Q27–Q31)
 
@@ -11962,6 +13442,8 @@
 
 **Q31.** Your provisioned throughput is saturated and pay-as-you-go overflow is 4× the cost. Decide in real time.
 
+<a id="s17-7"></a>
+
 ## 17.7 API and Integration Failures (Q32–Q36)
 
 **Q32.** A downstream CRM API is timing out and your agent retries indefinitely, creating duplicate records. Run the incident.
@@ -11974,6 +13456,8 @@
 
 **Q36.** A third-party integration changed its API without notice, breaking 8 agent workflows. Design the resilience.
 
+<a id="s17-8"></a>
+
 ## 17.8 Network and Latency (Q37–Q40)
 
 **Q37.** Your p99 latency went from 3 seconds to 45 seconds with no traffic change. Give your first five diagnostic steps.
@@ -11983,6 +13467,10 @@
 **Q39.** A streaming proxy started buffering, so every response now arrives all at once after 12 seconds. Diagnose it.
 
 **Q40.** **Capstone incident:** At 02:00 your AI platform experiences simultaneous vector DB degradation, provider rate limiting, and a spike in hallucination alerts. You have 4 engineers. Run the full incident: triage order, comms, mitigation, recovery, and the postmortem findings you expect to write.
+[↑ Back to contents](#contents)
+
+<a id="domain-18"></a>
+
 # Domain 18 — Architecture Reviews (30 Questions)
 
 > **Format:** Present the diagram. Ask the same five questions every time:
@@ -11995,6 +13483,8 @@
 > Each review below includes an **Instructor key** listing the planted defects, so you can score answers consistently. Reveal the key only after the candidate's analysis.
 
 ---
+
+<a id="review-1"></a>
 
 ### Review 1 — Naive RAG Service
 
@@ -12010,6 +13500,8 @@
 
 ---
 
+<a id="review-2"></a>
+
 ### Review 2 — Permission-Blind Enterprise Assistant
 
 ```
@@ -12022,6 +13514,8 @@
 
 ---
 
+<a id="review-3"></a>
+
 ### Review 3 — Agent With Unbounded Loop
 
 ```
@@ -12033,6 +13527,8 @@
 
 ---
 
+<a id="review-4"></a>
+
 ### Review 4 — Synchronous Ingestion Pipeline
 
 ```
@@ -12043,6 +13539,8 @@
 **Instructor key:** synchronous long work behind an HTTP request; no retry or DLQ; no backpressure; a provider 429 fails the user upload; no idempotency on re-upload; cannot scale independently per stage.
 
 ---
+
+<a id="review-5"></a>
 
 ### Review 5 — Gateway-less Multi-App Sprawl
 
@@ -12056,6 +13554,8 @@
 
 ---
 
+<a id="review-6"></a>
+
 ### Review 6 — Semantic Cache Without Isolation
 
 ```
@@ -12065,6 +13565,8 @@
 **Instructor key:** cross-tenant and cross-permission cache leakage; 0.85 threshold serves answers to different questions; no invalidation on document change; cache poisoning vector; no TTL policy per content type.
 
 ---
+
+<a id="review-7"></a>
 
 ### Review 7 — Single-Region Everything
 
@@ -12077,6 +13579,8 @@
 
 ---
 
+<a id="review-8"></a>
+
 ### Review 8 — Fine-Tune-First Architecture
 
 ```
@@ -12087,6 +13591,8 @@
 **Instructor key:** knowledge staleness between fine-tunes; no citations; PII baked into weights; no way to delete a customer's data (GDPR erasure); expensive retraining loop; no fix path for a single wrong answer.
 
 ---
+
+<a id="review-9"></a>
 
 ### Review 9 — Chatty Multi-Agent Mesh
 
@@ -12099,6 +13605,8 @@
 
 ---
 
+<a id="review-10"></a>
+
 ### Review 10 — Logging Everything Forever
 
 ```
@@ -12108,6 +13616,8 @@
 **Instructor key:** PII and secrets in logs; over-broad access; retention cost; no redaction; likely GDPR erasure violation; no separation between debug logs and audit records.
 
 ---
+
+<a id="review-11"></a>
 
 ### Review 11 — Retrieval Without Reranking
 
@@ -12119,6 +13629,8 @@
 
 ---
 
+<a id="review-12"></a>
+
 ### Review 12 — Batch Embedding at 3 a.m.
 
 ```
@@ -12128,6 +13640,8 @@
 **Instructor key:** re-embedding unchanged content wastes ~98% of spend; no incremental change detection; index swap risk; job cannot finish in the window as corpus grows; no checkpoint/resume; freshness is 24 hours at best.
 
 ---
+
+<a id="review-13"></a>
 
 ### Review 13 — Tool-Heavy Agent With 300 Tools
 
@@ -12139,6 +13653,8 @@
 
 ---
 
+<a id="review-14"></a>
+
 ### Review 14 — Direct Database Access for the LLM
 
 ```
@@ -12148,6 +13664,8 @@
 **Instructor key:** unbounded query cost/locks on production; no row-level security or identity propagation; SQL injection/destructive statements; no read replica; no query timeout or complexity limit; no result-size cap.
 
 ---
+
+<a id="review-15"></a>
 
 ### Review 15 — Streaming Behind a Buffering Proxy
 
@@ -12159,6 +13677,8 @@
 
 ---
 
+<a id="review-16"></a>
+
 ### Review 16 — Evaluation Only Before Launch
 
 ```
@@ -12168,6 +13688,8 @@
 **Instructor key:** tiny non-stratified eval set; no CI gate for prompt/model changes; no production quality signal; drift undetected; no golden-set maintenance; no rollback trigger.
 
 ---
+
+<a id="review-17"></a>
 
 ### Review 17 — Shared Prompt in Application Code
 
@@ -12179,6 +13701,8 @@
 
 ---
 
+<a id="review-18"></a>
+
 ### Review 18 — MCP Server Without Auth Boundary
 
 ```
@@ -12188,6 +13712,8 @@
 **Instructor key:** confused deputy — every user acts with the service account's authority; no per-user permission propagation; no audit of who acted; blast radius unlimited on compromise; no policy layer; secrets long-lived.
 
 ---
+
+<a id="review-19"></a>
 
 ### Review 19 — Cost-Blind Platform
 
@@ -12201,6 +13727,8 @@
 
 ---
 
+<a id="review-20"></a>
+
 ### Review 20 — Retrieval Over a Single Giant Chunk Size
 
 ```
@@ -12210,6 +13738,8 @@
 **Instructor key:** tables and procedures split mid-unit; no document-structure awareness; no metadata; no parent-document retrieval; headers lost; code and prose treated identically.
 
 ---
+
+<a id="review-21"></a>
 
 ### Review 21 — Human Approval as a Blocking Modal
 
@@ -12221,6 +13751,8 @@
 
 ---
 
+<a id="review-22"></a>
+
 ### Review 22 — Multi-Tenant Index With Metadata-Only Isolation
 
 ```
@@ -12230,6 +13762,8 @@
 **Instructor key:** a single missing filter leaks across tenants; filter applied post-ANN yields poor recall for small tenants; no defense in depth; no per-tenant encryption; noisy-neighbor effects; compliance will reject soft isolation.
 
 ---
+
+<a id="review-23"></a>
 
 ### Review 23 — Guardrails Only on Input
 
@@ -12241,6 +13775,8 @@
 
 ---
 
+<a id="review-24"></a>
+
 ### Review 24 — Agent Memory as an Unbounded Append Log
 
 ```
@@ -12250,6 +13786,8 @@
 **Instructor key:** memory pollution from a single bad turn; recency-only retrieval, no relevance; unbounded growth and cost; no deletion path (GDPR); no scoping/isolation; no conflict resolution between contradictory memories.
 
 ---
+
+<a id="review-25"></a>
 
 ### Review 25 — Model Router With No Fallback
 
@@ -12261,6 +13799,8 @@
 
 ---
 
+<a id="review-26"></a>
+
 ### Review 26 — Kubernetes Autoscaling on CPU
 
 ```
@@ -12270,6 +13810,8 @@
 **Instructor key:** CPU is not the constraint — in-flight request count or queue depth is; scale-up lags demand; long streaming requests killed on scale-down without graceful drain; no PDB; no readiness gate on dependency health.
 
 ---
+
+<a id="review-27"></a>
 
 ### Review 27 — Data Pipeline Without Lineage
 
@@ -12281,6 +13823,8 @@
 
 ---
 
+<a id="review-28"></a>
+
 ### Review 28 — Public Chatbot Without Abuse Controls
 
 ```
@@ -12290,6 +13834,8 @@
 **Instructor key:** cost-based denial of wallet; scraping of your system prompt; no per-IP/session limits; no bot detection; no content-safety layer; no abuse logging; no budget circuit breaker.
 
 ---
+
+<a id="review-29"></a>
 
 ### Review 29 — Hybrid Cloud With a Chatty Boundary
 
@@ -12301,6 +13847,8 @@
 **Instructor key:** latency dominated by round trips; VPN bandwidth and egress cost; no local caching; no batch fetch; a WAN blip breaks every query; data crosses the boundary anyway, so the residency claim is false.
 
 ---
+
+<a id="review-30"></a>
 
 ### Review 30 — The "Everything Works Until It Doesn't" Platform
 
@@ -12316,9 +13864,13 @@
 
 ---
 
+<a id="how-to-run"></a>
+
 ## How to Run This Section in the Course
 
 1. Show the diagram for 60 seconds with no commentary.
 2. Give the learner 5 minutes to write findings against the five questions.
 3. Reveal the key and score: 1 point per identified defect, 2 points for a defect they can also fix correctly.
 4. Benchmark: **Senior = 60% of planted defects. Staff/Principal = 85% plus at least one defect not in the key.**
+
+[↑ Back to contents](#contents)
