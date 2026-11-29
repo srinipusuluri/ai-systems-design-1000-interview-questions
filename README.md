@@ -13730,13 +13730,57 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q1.** Your vector database is down. 40,000 users are getting errors. What happens in the next 60 seconds, and what does the user see?
 
+<!-- answer -->
+> **Answer:** **In the next 60 seconds:**
+>
+> - Health checks and the circuit breaker detect failures and stop sending requests to the vector DB.
+> - The system switches to **degraded mode** automatically: keyword search (if separate), cached answers, or a plain LLM answer with a warning.
+> - Alerts page the on-call engineer.
+>
+> **User sees:** a friendly message like "Search is temporarily limited — answers may be less complete," instead of an error page.
+
 **Q2.** The vector DB is up but returning results with 40% lower relevance after a node replacement. Detect, diagnose, and decide whether to fail over.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Detect:** canary queries with known answers start failing; retrieval scores drop; user feedback worsens.
+> - **Diagnose:** compare results from the new node vs. other replicas; check if the index was copied fully, the right embedding model is used, and index settings are correct.
+> - **Decide:** if the bad node can be removed from rotation, do that first. If the whole cluster is affected and a healthy replica or region exists, fail over. Then rebuild or re-sync the node.
 
 **Q3.** Design the degraded mode: the assistant must remain useful with no vector search available. What still works?
 
+<!-- answer -->
+> **Answer:** Still works without vector search:
+>
+> - **Keyword search** (BM25) on a separate index.
+> - **Cached answers** for common questions.
+> - **Tools** that look up data directly (orders, accounts).
+> - General LLM help that does not need documents (writing, summarizing user-provided text), clearly labeled.
+>
+> Show a banner explaining limited search.
+
 **Q4.** A vector index shard is corrupted and serving wrong results for 8% of queries. You cannot tell which 8%. What do you do?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Take the suspected shard out of service, or fail over to a replica or another region.
+> - If you can't isolate it, switch to a backup index or keyword search.
+> - Restore the shard from a snapshot or rebuild it from source.
+> - Use canary queries to confirm results are correct before putting it back.
+> - Clear caches that might hold wrong answers.
+
 **Q5.** Your managed vector provider announces a 6-hour maintenance window with no failover. Design the plan.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Before the window: build a **temporary backup** (a second index on another service or keyword search), and warm caches.
+> - Schedule it during the lowest traffic hours.
+> - Tell users ahead of time.
+> - During the window: switch to the backup or degraded mode.
+> - After: verify and switch back.
 
 <a id="s17-2"></a>
 
@@ -13744,15 +13788,67 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q6.** Your primary model provider is returning 529s for 30% of requests. Design the immediate response and the traffic policy.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Retry 529s briefly with backoff and jitter.
+> - Use a circuit breaker; move part of the traffic to a **backup provider or region**.
+> - Prioritize interactive and important requests; pause batch jobs.
+> - Show "busy" messages instead of long waits.
+> - Watch provider status and switch back when stable.
+
 **Q7.** The provider is fully down in your primary region for 4 hours. Walk through the hour-by-hour response.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Hour 0:** detect, page on-call, open an incident, switch traffic to another region or provider, pause batch jobs, post a status update.
+> - **Hour 1:** confirm the backup works, monitor quality and costs, update users.
+> - **Hours 2–3:** keep monitoring, handle backlogs, talk with the provider.
+> - **Hour 4:** provider recovers → shift traffic back gradually, process queued work, and plan a postmortem.
 
 **Q8.** Your fallback model is available but produces materially worse output for your most important use case. Ship it or degrade the feature? Defend the choice.
 
+<!-- answer -->
+> **Answer:** It depends on the harm of wrong answers.
+>
+> - If bad output could cause harm or big cost (legal, financial, medical) → **degrade the feature** (turn it off or show search results) instead of shipping bad answers.
+> - If output is still useful and mistakes are low-risk → ship the fallback with a notice.
+>
+> Defend with evidence from your eval set and the business impact.
+
 **Q9.** The provider deprecates a model with 30 days' notice and your evaluation shows the replacement regresses on 12% of cases. Design the plan.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Look at the 12% regressions: find patterns.
+> - Fix with prompt changes, examples, or routing those cases to a different model.
+> - Ask the provider for an extension if needed.
+> - Re-test until the regression is acceptable.
+> - Roll out gradually with monitoring before the deadline.
 
 **Q10.** A model update ships silently and your output quality drops overnight with no code change. Design the detection you should have had.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Pin model versions** instead of using "latest" aliases.
+> - Run canary test questions every hour and compare scores.
+> - Sample production outputs with an LLM judge and track quality daily.
+> - Alert when quality drops beyond normal variation.
+> - Log the model version returned by the provider and alert when it changes.
+
 **Q11.** Your provider suffers a security incident and asks you to rotate all keys immediately. Design the response across 40 services.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Keys are stored in a **central secrets manager**, so rotation happens in one place.
+> - Create new keys; update the secret; services reload it automatically (or restart in a rolling way).
+> - Revoke the old keys after confirming all services use the new ones.
+> - Check logs for any use of the old keys.
+> - Practice this regularly so it takes minutes.
 
 <a id="s17-3"></a>
 
@@ -13760,13 +13856,48 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q12.** An agent run fails at step 34 with a context-length error after 20 minutes of work. Design the recovery and the prevention.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Recovery:** restart from the last checkpoint (step 33) with a compacted context — summarize earlier steps and move big tool results to storage.
+> - **Prevention:** track context size each step, compact automatically at ~70–80% full, trim large tool results, and save checkpoints after every step.
+
 **Q13.** A user uploads a 900-page document into a 128K context product. Design the behavior — refuse, chunk, summarize, or reject at upload?
+
+<!-- answer -->
+> **Answer:** Do not reject it silently. Best behavior:
+>
+> - Accept the upload and **index it** (chunk and embed) so questions can be answered with retrieval.
+> - For "summarize the whole thing," use a map-reduce summary by sections.
+> - Tell the user it is large and how it will be handled.
+> - Set a clear upper size limit for files that are too big to process.
 
 **Q14.** Your conversation history grows until every long-session user starts failing at the same point each day. Design detection and the fix.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Detect:** monitor context size per session and errors for long sessions; you will see failures at the same size.
+> - **Fix:** add automatic history summarization after N turns or tokens, keep only recent turns in full, and start a new session with a summary when needed.
+
 **Q15.** A tool returns 2M tokens of output. Design the guard and what the model sees instead.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Set a maximum size for tool outputs.
+> - Store the full output elsewhere.
+> - Give the model a short summary, a few sample items, the total size, and a reference ID to request specific parts.
+
 **Q16.** Reasoning tokens push you over the limit unpredictably. Design the budget management.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Set a maximum thinking budget per request.
+> - Reserve space: context limit − (prompt + max thinking + max answer).
+> - If the prompt is large, lower the thinking budget or compress the prompt.
+> - Monitor reasoning token usage and adjust per task type.
 
 <a id="s17-4"></a>
 
@@ -13774,13 +13905,59 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q17.** A customer reports that the assistant emailed internal data to an external address. Run the incident.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. **Contain:** turn off the email tool (kill switch) and revoke related tokens.
+> 2. **Investigate:** find the session in logs; see what triggered it (injection? bug?); find what data was sent and to whom.
+> 3. **Find others:** search logs for similar events.
+> 4. **Notify:** security, legal, privacy teams; affected customers if required.
+> 5. **Fix:** require confirmation for external emails, add domain allowlists, add injection defenses.
+> 6. **Postmortem.**
+
 **Q18.** You discover injected instructions embedded in 400 documents in your corpus, added 3 weeks ago. Design the response, including what you tell customers.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Quarantine the 400 documents (remove from search).
+> - Find how they were added (which source, which account).
+> - Search logs for sessions that retrieved them and check what actions resulted.
+> - Clean and re-index the documents.
+> - Add ingestion scanning.
+> - **Tell customers:** if their data or actions were affected, tell them clearly what happened, what was affected, and what was done — following legal advice and contracts.
 
 **Q19.** An agent with write access was manipulated into modifying CRM records. Design containment, forensics, and remediation.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Containment:** disable the agent's write access right away.
+> - **Forensics:** use logs to find all changes the agent made and the content that manipulated it.
+> - **Remediation:** revert the changed records from history or backups; confirm with record owners.
+> - **Prevention:** approvals for writes, limits on changes, injection defenses, and monitoring.
+
 **Q20.** A security researcher publishes a working injection against your public product. You have 24 hours before it trends. What do you do?
 
+<!-- answer -->
+> **Answer:**
+>
+> - Reproduce the attack immediately.
+> - Apply quick mitigations: block the pattern, turn off risky tools, add output filters.
+> - Fix the root cause (remove dangerous capability or add approvals).
+> - Thank and talk to the researcher.
+> - Prepare a public statement.
+> - Add the attack to the test suite.
+
 **Q21.** Your injection classifier is blocking 6% of legitimate traffic after a tuning change. Balance the security and availability response.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Roll back the tuning change quickly to restore availability.
+> - Meanwhile, keep extra protections on high-risk paths (approvals for risky tools).
+> - Investigate why the change blocked legitimate traffic using samples.
+> - Re-tune with a better test set and release carefully (canary).
 
 <a id="s17-5"></a>
 
@@ -13788,13 +13965,54 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q22.** Your assistant told 300 customers an incorrect refund policy over two days. Design the response — technical, customer, and legal.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Technical:** fix the source (wrong document or prompt), clear caches, and add the case to tests.
+> - **Customer:** find the 300 customers from logs, contact them with the correct policy, and honor reasonable expectations created by the error.
+> - **Legal:** involve legal to decide on obligations and communications.
+> - Postmortem and stronger checks for policy answers.
+
 **Q23.** An executive presented a fabricated statistic from your internal assistant to the board. Run the postmortem.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Find the conversation in logs and see what sources were used.
+> - Determine why: no source, wrong source, or model invented the number.
+> - Fix: require citations for numbers, verify numbers against sources, show warnings.
+> - Communicate the correction to the board.
+> - Train users to check sources for important figures.
 
 **Q24.** Hallucination rate jumped from 2% to 9% overnight with no deploy. Give your diagnostic sequence.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Did the provider change the model? (check model version)
+> 2. Did data or the index change? (new documents, failed ingestion, missing docs)
+> 3. Did retrieval quality drop? (canary queries, scores)
+> 4. Did traffic change? (new topics, new users)
+> 5. Did a config or flag change?
+> 6. Is the judge or measurement itself broken?
+
 **Q25.** Your citations point to real documents that do not support the claims. Design detection and the emergency mitigation.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Detect:** run claim-vs-source checks on answers (NLI or LLM judge).
+> - **Emergency mitigation:** enable strict verification and remove unsupported claims, or show warnings; for high-risk topics, show only quoted source text until fixed.
+> - Then fix the root cause (prompt, retrieval, or model).
+
 **Q26.** A regulated output contained a fabricated legal citation. Design the disclosure and the systemic fix.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Tell the affected users and the compliance team quickly and clearly.
+> - Correct the output.
+> - **Systemic fix:** verify every legal citation against a legal database before showing it; block unverified citations; require human review for regulated outputs.
 
 <a id="s17-6"></a>
 
@@ -13802,13 +14020,48 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q27.** You hit your provider's rate limit at 9 a.m. every weekday. Design the immediate mitigation and the structural fix.
 
+<!-- answer -->
+> **Answer:**
+>
+> - **Immediate:** queue requests, prioritize interactive traffic, delay batch jobs, use a backup provider.
+> - **Structural:** request higher limits or provisioned throughput, spread load (caching, smaller models), and move batch jobs to off-peak hours.
+
 **Q28.** A single customer's batch job consumed 80% of your daily quota by 10 a.m. Design the response and the control that prevents recurrence.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Throttle or pause that customer's batch job.
+> - Talk to the customer.
+> - **Prevention:** per-customer quotas, separate batch lanes, and rate limits per tenant.
 
 **Q29.** Your retry logic amplified a provider blip into a 40-minute self-inflicted outage. Explain the mechanism and the fix.
 
+<!-- answer -->
+> **Answer:** **Mechanism:** a short provider error made every client retry at once, many times, at every layer. This flood of retries kept the provider (and your system) overloaded long after the original blip ended.
+>
+> **Fix:** exponential backoff with jitter, retry budgets, retry at only one layer, circuit breakers, and respecting `retry-after`.
+
 **Q30.** Traffic spikes 20× after a product launch you were not told about. Walk through the response.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Turn on autoscaling and add capacity.
+> - Protect the system: rate limits, queues, load shedding of low-priority traffic.
+> - Use cheaper or cached answers where possible.
+> - Ask the provider for more capacity.
+> - Communicate with the product team and set up a launch-review process for the future.
+
 **Q31.** Your provisioned throughput is saturated and pay-as-you-go overflow is 4× the cost. Decide in real time.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Send only high-value and interactive requests to pay-as-you-go overflow.
+> - Queue or delay low-priority traffic.
+> - Use cheaper models for simple requests.
+> - Later: buy more provisioned throughput if this happens often.
 
 <a id="s17-7"></a>
 
@@ -13816,13 +14069,52 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q32.** A downstream CRM API is timing out and your agent retries indefinitely, creating duplicate records. Run the incident.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Stop the agent retries now (kill switch for that workflow).
+> - Find and remove duplicate records.
+> - Add idempotency keys and retry limits.
+> - Add circuit breakers for the CRM API.
+
 **Q33.** An MCP server returns malformed responses that crash your orchestrator. Design containment and the hardening.
+
+<!-- answer -->
+> **Answer:**
+>
+> - **Containment:** disable that MCP server; catch errors so the orchestrator does not crash.
+> - **Hardening:** validate all tool responses against a schema, handle errors per tool, add circuit breakers, and isolate tool calls.
 
 **Q34.** OAuth tokens for 12,000 users expired simultaneously due to a policy change. Design the response.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Show users a clear "please reconnect" prompt.
+> - Make re-login easy (one click SSO).
+> - Pause background jobs that need those tokens.
+> - Work with the identity team to fix the policy.
+> - In future, test policy changes in staging and roll out gradually.
+
 **Q35.** A tool silently began returning stale data 6 days ago. Design the detection you did not have.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Monitor data freshness: compare timestamps in tool results with the current time.
+> - Run canary checks with known current values.
+> - Alert when data age passes a limit.
+
 **Q36.** A third-party integration changed its API without notice, breaking 8 agent workflows. Design the resilience.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Use contract tests that run daily against the third-party API.
+> - Validate responses against expected schemas.
+> - Use an adapter layer so fixes happen in one place.
+> - Alert on errors quickly.
+> - Have a fallback (manual process or disable workflows).
 
 <a id="s17-8"></a>
 
@@ -13830,11 +14122,52 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Q37.** Your p99 latency went from 3 seconds to 45 seconds with no traffic change. Give your first five diagnostic steps.
 
+<!-- answer -->
+> **Answer:**
+>
+> 1. Look at traces to see which step is slow.
+> 2. Check the model provider latency and status.
+> 3. Check dependencies (vector DB, tools, databases).
+> 4. Check for retries and queues.
+> 5. Check recent changes (deploys, configs, prompt length).
+
 **Q38.** Cross-region replication lag hit 40 minutes and users in one region are getting stale answers. Run the incident.
+
+<!-- answer -->
+> **Answer:**
+>
+> - Route users in that region to a healthy region if allowed, or show a staleness warning.
+> - Find the cause (network, replication job, overloaded writes) and fix it.
+> - Let replication catch up; monitor lag.
+> - Add alerts for lag beyond a threshold.
 
 **Q39.** A streaming proxy started buffering, so every response now arrives all at once after 12 seconds. Diagnose it.
 
+<!-- answer -->
+> **Answer:**
+>
+> - Check recent changes to the proxy, load balancer, or CDN.
+> - Look for buffering settings, compression, or HTTP version changes.
+> - Test streaming directly to the backend (bypassing the proxy) to confirm.
+> - Disable buffering for streaming routes.
+
 **Q40.** **Capstone incident:** At 02:00 your AI platform experiences simultaneous vector DB degradation, provider rate limiting, and a spike in hallucination alerts. You have 4 engineers. Run the full incident: triage order, comms, mitigation, recovery, and the postmortem findings you expect to write.
+
+<!-- answer -->
+> **Answer:** **Triage order:**
+>
+> 1. **Hallucination spike** first — wrong answers harm users most. Check if it comes from the vector DB problem (bad retrieval). If so, switch to degraded mode or stricter verification.
+> 2. **Vector DB degradation** — fail over or switch to keyword search.
+> 3. **Rate limiting** — prioritize interactive traffic, pause batch, use backup provider.
+>
+> **Team (4):** incident commander + comms, vector DB engineer, provider/traffic engineer, quality engineer.
+>
+> **Comms:** status page update within 15 minutes, then every 30 minutes; internal stakeholders informed.
+>
+> **Recovery:** restore systems one by one, verify with canary questions, then remove degraded modes.
+>
+> **Expected postmortem findings:** missing automatic failover for the vector DB, no link between retrieval health and answer gating, weak retry/rate-limit controls, batch jobs running at the wrong time, and the need for better runbooks.
+
 [↑ Back to contents](#contents)
 
 <a id="domain-18"></a>
@@ -13866,6 +14199,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** re-parsing per request (latency + cost); single pod = SPOF; no permission model at all; no caching; no reranking; no observability; no timeout/retry; no eval.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** this is a demo, not a production system.
+>
+> - **Wrong / bottlenecks:** PDFs are parsed again on every request (slow and costly); one pod means one crash takes everything down; no metadata means no filtering or permissions.
+> - **Redesign:** parse and index documents once in a background pipeline; run several pods; store metadata and permissions with each chunk; add hybrid search and a reranker; add caching, timeouts, and retries.
+> - **Security:** anyone can see any document — add login and permission filters.
+> - **Cost:** stop re-parsing, cache answers, and send fewer, better chunks to the model.
+
 ---
 
 <a id="review-2"></a>
@@ -13880,6 +14221,15 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no ACL propagation — every user can retrieve every document; full crawl is O(20M) nightly and cannot meet freshness; no deletion propagation; no tenant/department filtering; a permission change takes up to 24 hours to take effect.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** everyone can read everything, and updates are slow.
+>
+> - **Wrong:** permissions from SharePoint are not copied, so any employee can get answers from HR or finance files they cannot open.
+> - **Bottlenecks:** crawling 20M documents every night is slow; deletes and permission changes take up to a day.
+> - **Redesign:** copy each document's permissions into the index and filter by the user's groups at query time; switch to incremental sync using change notifications; handle deletes quickly.
+> - **Security:** this is a data-leak risk — fix it before launch.
+> - **Cost:** only re-embed changed documents.
+
 ---
 
 <a id="review-3"></a>
@@ -13893,6 +14243,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no max-iteration bound; no per-run budget; no tool timeouts; no loop detection; no human approval on write tools; no idempotency on side-effecting tools; no cancellation path.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** the agent can run forever and spend unlimited money.
+>
+> - **Wrong:** no step limit, no cost cap, no timeouts, no kill switch, no approval for write tools.
+> - **Redesign:** maximum steps and budget per run; timeouts per tool; loop detection; human approval for risky actions; idempotency keys for side effects; a kill switch and a cancel button.
+> - **Security:** a tricked agent could do many harmful actions — limit tools and permissions.
+> - **Cost:** budgets and loop detection stop runaway spend.
+
 ---
 
 <a id="review-4"></a>
@@ -13905,6 +14263,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** synchronous long work behind an HTTP request; no retry or DLQ; no backpressure; a provider 429 fails the user upload; no idempotency on re-upload; cannot scale independently per stage.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** the user waits 90 seconds and any hiccup fails the upload.
+>
+> - **Wrong:** all heavy work runs inside one HTTP request; no queue, no retries.
+> - **Redesign:** upload API saves the file and returns right away with a job ID; each stage runs from a queue with retries and a dead-letter queue; scale stages separately; notify the user when it's ready.
+> - **Security:** scan uploaded files; limit file size.
+> - **Cost:** skip unchanged re-uploads (content hash); batch embeddings.
 
 ---
 
@@ -13920,6 +14286,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no central cost attribution, quota, or rate limiting; keys sprawled across services; inconsistent retries amplify incidents; no central guardrails or PII redaction; no ability to switch models centrally; no unified audit.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** every app talks to the AI provider on its own, so nothing is controlled.
+>
+> - **Wrong:** many API keys, different retry and logging code, no central cost view, no shared policy.
+> - **Redesign:** put an **AI gateway** in the middle: one place for auth, routing, rate limits, logging, cost tracking, PII redaction, and failover. Store prompts in a registry.
+> - **Security:** fewer keys to leak; central policy and audit.
+> - **Cost:** central caching, budgets, and chargeback.
+
 ---
 
 <a id="review-6"></a>
@@ -13931,6 +14305,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** cross-tenant and cross-permission cache leakage; 0.85 threshold serves answers to different questions; no invalidation on document change; cache poisoning vector; no TTL policy per content type.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** one user can receive another user's answer.
+>
+> - **Wrong:** a global cache with a low threshold (0.85) returns answers for questions that only *look* similar, and ignores who is asking.
+> - **Redesign:** scope cache keys by tenant and permission group; raise the threshold (for example 0.95+); do not cache personal answers; invalidate when documents change; add TTLs.
+> - **Security:** this can leak private data — fix isolation first.
+> - **Cost:** the cache still saves money once it is safe.
 
 ---
 
@@ -13945,6 +14327,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** GDPR/residency violation for EU prompts; regional outage = total outage; latency penalty for half the users; no DR; no failover for the model endpoint.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** one region failing takes down everything, and EU users are slow and maybe non-compliant.
+>
+> - **Wrong:** single point of failure; 140ms extra latency for EU users; EU data may need to stay in the EU.
+> - **Redesign:** deploy in at least two regions (including the EU) with failover; replicate the index; route users to the nearest allowed region.
+> - **Security/compliance:** keep EU data in the EU.
+> - **Cost:** more infrastructure, but sized per region's traffic.
+
 ---
 
 <a id="review-8"></a>
@@ -13957,6 +14347,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** knowledge staleness between fine-tunes; no citations; PII baked into weights; no way to delete a customer's data (GDPR erasure); expensive retraining loop; no fix path for a single wrong answer.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** the model memorizes old tickets and cannot show where answers come from.
+>
+> - **Wrong:** facts in tickets go out of date; old wrong answers get learned; no citations; private customer data may leak; monthly retraining is slow and costly.
+> - **Redesign:** use RAG over a cleaned knowledge base and good past answers; fine-tune only for tone or format if needed.
+> - **Security:** remove PII from any training data.
+> - **Cost:** RAG is cheaper than monthly fine-tuning.
 
 ---
 
@@ -13971,6 +14369,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no orchestrator or termination guarantee; N² communication paths; free-form messages are untestable and injection-prone; no correlation ID or tracing; cost explosion; no context isolation.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** too many agents talking freely makes it slow, costly, and impossible to debug.
+>
+> - **Wrong:** any agent can talk to any other in free text; no schema, no clear owner, possible loops.
+> - **Redesign:** use one orchestrator that assigns tasks; structured messages with schemas and IDs; limits on messages and cost; tracing for every handoff.
+> - **Security:** a prompt injection in one agent can spread to all — validate messages as data.
+> - **Cost:** fewer handoffs means fewer tokens.
+
 ---
 
 <a id="review-10"></a>
@@ -13982,6 +14388,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** PII and secrets in logs; over-broad access; retention cost; no redaction; likely GDPR erasure violation; no separation between debug logs and audit records.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** the logs have become a second copy of all your sensitive data.
+>
+> - **Wrong:** raw prompts, answers, and documents kept for 7 years and readable by all engineers.
+> - **Redesign:** redact PII before logging; keep raw content only briefly with break-glass access; keep long-term audit logs with minimal fields; set retention by data type.
+> - **Security:** limits breach impact and helps GDPR compliance.
+> - **Cost:** much less storage.
 
 ---
 
@@ -13995,6 +14409,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** top-3 from a bi-encoder has poor precision; no hybrid/keyword path (exact IDs fail); no reranking; k=3 too small to survive a retrieval miss; no "no relevant results" path; no evaluation of recall.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** the first 3 search results are often not the best ones.
+>
+> - **Wrong:** top-3 from fast vector search alone misses relevant chunks; no keyword search for exact terms.
+> - **Redesign:** retrieve more (for example 50–100) with hybrid search, rerank with a cross-encoder, send the best 5–8.
+> - **Security:** add permission filters during retrieval.
+> - **Cost:** better chunks mean fewer wrong answers and retries.
+
 ---
 
 <a id="review-12"></a>
@@ -14006,6 +14428,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** re-embedding unchanged content wastes ~98% of spend; no incremental change detection; index swap risk; job cannot finish in the window as corpus grows; no checkpoint/resume; freshness is 24 hours at best.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** re-embedding everything every night wastes money and is risky.
+>
+> - **Wrong:** full re-embed of 50M chunks daily even though few changed; one big swap with no checks; failures leave you stale.
+> - **Redesign:** incremental embedding only for changed chunks (content hash); validate the new index before swapping; keep the old one for rollback.
+> - **Cost:** saves most of the embedding bill.
 
 ---
 
@@ -14019,6 +14448,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** enormous fixed token cost per call; selection accuracy collapses; context crowded out; no progressive/dynamic discovery; no namespacing; prompt cache broken by dynamic ordering.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** the model is drowning in tool descriptions.
+>
+> - **Wrong:** 80K tokens of tools on every request — slow, costly, and the model picks the wrong tool more often.
+> - **Redesign:** load only the 10–20 most relevant tools per request (tool search); group tools; give a "find tools" tool; cache the tool block.
+> - **Cost:** large token savings on every call.
+
 ---
 
 <a id="review-14"></a>
@@ -14030,6 +14466,14 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** unbounded query cost/locks on production; no row-level security or identity propagation; SQL injection/destructive statements; no read replica; no query timeout or complexity limit; no result-size cap.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** the AI can run any SQL as an admin on production.
+>
+> - **Wrong:** one bad or tricked query could delete or leak data, or slow the database for everyone.
+> - **Redesign:** use a read-only replica, a read-only user with only needed tables, query validation and limits, row-level security as the real user — or better, fixed tools instead of free SQL.
+> - **Security:** never give admin credentials to an LLM.
+> - **Cost:** protects production performance.
 
 ---
 
@@ -14043,6 +14487,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** buffering destroys streaming UX (all tokens arrive at once); CDN may buffer too; no heartbeat/keepalive so idle timeouts kill long responses; no resume on disconnect; cancellation never reaches the provider.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** the answer is streamed, but users still wait for the whole thing.
+>
+> - **Wrong:** Nginx buffering (and maybe the CDN) holds back streamed tokens.
+> - **Redesign:** turn off proxy buffering for streaming routes (`proxy_buffering off` or `X-Accel-Buffering: no`), make sure the CDN supports streaming or bypass it, set long idle timeouts.
+> - **Result:** fast time to first token again.
+
 ---
 
 <a id="review-16"></a>
@@ -14054,6 +14505,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** tiny non-stratified eval set; no CI gate for prompt/model changes; no production quality signal; drift undetected; no golden-set maintenance; no rollback trigger.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** you tested once, then stopped looking.
+>
+> - **Wrong:** 80 manual examples are too few; no checks after launch, so quality drops go unnoticed.
+> - **Redesign:** a bigger, versioned test set; automatic evals in CI; production monitoring with sampled LLM judging, user feedback, and drift alerts.
+> - **Cost:** catching problems early is cheaper than incidents.
 
 ---
 
@@ -14067,6 +14525,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no prompt versioning independent of code; no rollback without redeploy; no A/B testing; non-engineers cannot contribute; no per-tenant variation; no link from a logged answer to a prompt version.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** changing one sentence in a prompt takes two weeks.
+>
+> - **Wrong:** prompts are hard-coded, so fixes are slow and not separately versioned or tested.
+> - **Redesign:** move prompts to a prompt registry with versions, tests, approvals, and instant rollback, loaded at runtime.
+> - **Security:** keep change approvals and audit logs.
+
 ---
 
 <a id="review-18"></a>
@@ -14078,6 +14543,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** confused deputy — every user acts with the service account's authority; no per-user permission propagation; no audit of who acted; blast radius unlimited on compromise; no policy layer; secrets long-lived.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** the MCP server can do anything in every system, for anyone.
+>
+> - **Wrong:** one all-powerful service account; users get access they should not have (confused deputy).
+> - **Redesign:** act as the real user (OAuth / token exchange); least-privilege scopes; per-tool permission checks; approvals for writes; audit logs.
+> - **Security:** a single leak or injection could damage Salesforce, SAP, and Jira at once.
 
 ---
 
@@ -14093,6 +14565,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no attribution, quotas, or budgets; no anomaly detection; no per-request cost calculation; runaway agent loops undetected; no unit economics; finance cannot forecast.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** no one knows who is spending the money.
+>
+> - **Wrong:** no tags, so no per-team costs, no budgets, no accountability.
+> - **Redesign:** require team and feature tags at the gateway; calculate cost per request; dashboards, budgets, alerts, and chargeback.
+> - **Cost:** visibility alone often cuts waste.
+
 ---
 
 <a id="review-20"></a>
@@ -14104,6 +14583,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** tables and procedures split mid-unit; no document-structure awareness; no metadata; no parent-document retrieval; headers lost; code and prose treated identically.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** one chunk size for every document type breaks meaning.
+>
+> - **Wrong:** fixed 2,000-character chunks cut sentences, tables, and sections in half; no overlap; no structure.
+> - **Redesign:** structure-aware chunking per document type (headings, tables, code); some overlap; test chunk sizes with retrieval metrics.
+> - **Result:** better search and answers.
 
 ---
 
@@ -14117,6 +14603,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no durable state/checkpointing; approval timeout undefined; approver unavailability blocks everything; no delegation; no audit record of the approval; no resumption path.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** waiting for approval in memory loses the work if anything restarts.
+>
+> - **Wrong:** the agent blocks in a pod; a restart loses state; resources are wasted while waiting.
+> - **Redesign:** save state to a durable store or workflow engine; stop the process; resume when the approval event arrives.
+> - **Result:** approvals can wait hours or days safely.
+
 ---
 
 <a id="review-22"></a>
@@ -14128,6 +14621,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** a single missing filter leaks across tenants; filter applied post-ANN yields poor recall for small tenants; no defense in depth; no per-tenant encryption; noisy-neighbor effects; compliance will reject soft isolation.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** one missing filter in code leaks data between customers.
+>
+> - **Wrong:** isolation depends only on app code always adding `tenant_id`.
+> - **Redesign:** enforce tenant filters in the data layer (server-side), use separate indexes or namespaces for large or sensitive tenants, per-tenant encryption keys, and automated cross-tenant leak tests.
 
 ---
 
@@ -14141,6 +14640,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no output scanning (PII leakage, unsafe content, exfiltration links); indirect injection through retrieved documents bypasses input checks entirely; no groundedness check; no markdown/image URL sanitization.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** you check what goes in but not what comes out.
+>
+> - **Wrong:** injections can slip past the input check; harmful content, PII, secrets, or bad links can reach users.
+> - **Redesign:** add output guardrails: PII and secret scanning, content safety, link allowlists, groundedness checks, plus tool permission limits.
+
 ---
 
 <a id="review-24"></a>
@@ -14152,6 +14657,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** memory pollution from a single bad turn; recency-only retrieval, no relevance; unbounded growth and cost; no deletion path (GDPR); no scoping/isolation; no conflict resolution between contradictory memories.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** memory just grows and fills with junk.
+>
+> - **Wrong:** every turn is saved; "last 50" ignores relevance; wrong or injected memories stay forever; costs grow.
+> - **Redesign:** a write policy (save only important, confirmed facts), relevance-based retrieval of the top few, summarization, decay and deletion, and user controls.
 
 ---
 
@@ -14165,6 +14676,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** no fallback ladder; no quality gate on the cheap model; routing rules static and unevaluated; no shadow testing; no per-route observability; a provider incident is a full outage.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** saving money becomes an outage when the cheap model fails.
+>
+> - **Wrong:** no fallback, no quality check.
+> - **Redesign:** if the cheap model fails or its output fails validation, retry on a stronger or backup model; circuit breakers; track quality per route.
+
 ---
 
 <a id="review-26"></a>
@@ -14176,6 +14693,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** CPU is not the constraint — in-flight request count or queue depth is; scale-up lags demand; long streaming requests killed on scale-down without graceful drain; no PDB; no readiness gate on dependency health.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** pods are busy waiting, but CPU looks idle, so autoscaling never adds pods.
+>
+> - **Wrong:** CPU is the wrong signal for I/O-bound AI services.
+> - **Redesign:** scale on concurrent requests, queue depth, or active streams (custom metrics or KEDA).
 
 ---
 
@@ -14189,6 +14712,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 
 **Instructor key:** cannot answer "which source produced this answer"; cannot roll back a bad ingestion; cannot reproduce an eval score; embedding-model migration impossible to stage; no quality attribution per source.
 
+<!-- answer -->
+> **Answer:** **In simple terms:** you can't tell where any answer's data came from.
+>
+> - **Wrong:** no versions or provenance, so no debugging, no rollback, no audits, no safe model migrations.
+> - **Redesign:** store source ID, document version, pipeline version, chunking config, and embedding model with every chunk; run IDs for rollback.
+
 ---
 
 <a id="review-28"></a>
@@ -14200,6 +14729,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** cost-based denial of wallet; scraping of your system prompt; no per-IP/session limits; no bot detection; no content-safety layer; no abuse logging; no budget circuit breaker.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** anyone on the internet can use your expensive model for free.
+>
+> - **Wrong:** no auth, no rate limits — bots can run up huge bills or abuse the bot.
+> - **Redesign:** rate limits per IP/user, bot detection/CAPTCHA, optional login, usage quotas, cheaper models for most traffic, content filters, spending alerts and caps.
 
 ---
 
@@ -14213,6 +14748,12 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** latency dominated by round trips; VPN bandwidth and egress cost; no local caching; no batch fetch; a WAN blip breaks every query; data crosses the boundary anyway, so the residency claim is false.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** too many slow trips across the VPN for every question.
+>
+> - **Wrong:** 12 round trips per query add a lot of latency and fragility.
+> - **Redesign:** run retrieval on-prem next to the documents and send only the final selected chunks in **one** request; or batch fetches; use a dedicated private link.
 
 ---
 
@@ -14229,6 +14770,13 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 ```
 
 **Instructor key:** cascading failure by design; retry storms; no bulkheads or circuit breakers; shared pool means one slow dependency starves everything; liveness checks do not reflect real health; no load shedding; no degraded mode; no SLO or error budget.
+
+<!-- answer -->
+> **Answer:** **In simple terms:** one slow part can bring down everything.
+>
+> - **Wrong:** no timeouts, no circuit breakers, infinite retries (retry storms), shallow health checks, and one shared thread pool (one slow dependency blocks all).
+> - **Redesign:** timeouts and deadline propagation; circuit breakers; limited retries with backoff and jitter; separate pools per dependency (bulkheads); deep health checks; load shedding; degraded modes; SLOs and error budgets.
+> - **Cost:** fewer retry storms means less wasted spend.
 
 ---
 
