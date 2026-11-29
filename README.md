@@ -13138,17 +13138,50 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* Multimodal, 8M product images, sub-second, mobile.
 *Probe:* Design the embedding and indexing strategy for images at that scale.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Use an image-text embedding model (CLIP-style) so photos and text land in the same search space.
+> - Users upload a photo; find visually similar products; suggest matching items (outfits) from rules and co-purchase data.
+> - Mobile app sends a compressed image.
+>
+> **Probe:** Embed all 8M images offline in batch. Store vectors with quantization in an ANN index (HNSW or IVF-PQ), sharded and replicated. Filter by stock and category. Re-embed only new or changed images. Cache popular results for sub-second speed.
+
 **Q104. Design an AI assistant for store associates on mobile devices.**
 *Constraints:* 3,000 stores, inventory lookup, product knowledge, poor in-store connectivity.
 *Probe:* Design the offline and degraded modes.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Mobile app for associates: inventory lookup, product info, and how-to answers.
+> - Connects to store inventory and product catalog.
+>
+> **Probe:** Cache the product catalog and FAQs on the device, plus the store's last inventory snapshot. Offline: search cached data with a "last updated" time. Degraded: show basic lookups without AI answers. Sync when connected.
 
 **Q105. Design an AI system for supply-chain exception handling in retail.**
 *Constraints:* 40 distribution centers, 4,000 suppliers, real-time disruption signals.
 *Probe:* Design the agent's action authority and the escalation matrix.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Monitor shipments, supplier updates, and disruption signals.
+> - An agent detects exceptions, finds options (other DCs, suppliers), and proposes actions.
+>
+> **Probe:** Agent can act alone on small, reversible changes (rerouting within limits, notifying stores). Bigger changes (new orders, cost above a limit) need planner approval. Major disruptions escalate to supply-chain leadership.
+
 **Q106. Design an AI system for personalized promotions.**
 *Constraints:* Margin protection, fairness, consent, 40M customers, real-time eligibility.
 *Probe:* Design the fairness constraint and how you test for it.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Eligibility rules and ML pick the best offer per customer in real time.
+> - Check margin and consent before showing offers.
+>
+> **Probe:** Do not use protected attributes (or close proxies) in targeting. Test offers across groups (for example by region or demographic samples) to check no group is unfairly excluded or charged more. Review regularly.
 
 <a id="s16-10"></a>
 
@@ -13158,41 +13191,120 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* Safety-critical, equipment manuals, sensor data, edge deployment, 6 languages.
 *Probe:* Design the safety boundary — what will the system never say or do?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Edge devices on the factory floor run a small model and cached manuals.
+> - Answers come from manuals with citations, in 6 languages.
+> - Reads sensor data for context.
+>
+> **Probe:** The system **never** tells operators to bypass safety procedures, never controls machines, and never guesses on safety questions. Safety questions always show the official procedure and escalate to a supervisor.
+
 **Q108. Design an AI system for predictive-maintenance triage.**
 *Constraints:* Sensor time series plus maintenance history plus manuals; technicians act on output.
 *Probe:* Where does the LLM belong in a pipeline whose core is a time-series model?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Time-series models detect issues from sensor data.
+> - Maintenance history and manuals are indexed.
+>
+> **Probe:** The time-series model **detects**. The LLM **explains**: summarizes the alert, finds similar past failures, pulls manual steps, and writes a clear work order for the technician.
 
 **Q109. Design an AI system for supply-chain disruption response.**
 *Constraints:* 12,000 suppliers, news and logistics feeds, multi-tier visibility, agentic replanning.
 *Probe:* Design the agent's authority to change orders and its approval tiers.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Monitor news, weather, and logistics feeds for supplier risks.
+> - Map multi-tier supplier relationships.
+> - Agent proposes plans (alternate suppliers, reorders).
+>
+> **Probe:** Small changes (shifting volume among approved suppliers within limits) can be automatic. Larger orders or new suppliers need buyer approval; critical changes need management approval.
+
 **Q110. Design an AI assistant for quality-inspection reporting.**
 *Constraints:* Images plus measurements plus specs, regulated records, defect classification.
 *Probe:* Design the traceability required for a product recall.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Inspect images and measurements, compare with specs, classify defects.
+> - Inspectors confirm results.
+>
+> **Probe:** Store every inspection with product ID, batch/lot, images, measurements, model version, inspector, and time — in permanent records. This lets you find exactly which products are affected in a recall.
 
 **Q111. Design an AI system for engineering-drawing and BOM search.**
 *Constraints:* CAD metadata, 4M drawings, part numbers, revision control.
 *Probe:* Why does semantic search underperform, and what do you build instead?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Search drawings by part number, metadata, and revision.
+>
+> **Probe:** Semantic search is weak on part numbers and codes. Build exact and fuzzy **keyword search** on part numbers, structured filters on metadata (material, size, revision), and BOM relationship navigation. Use semantic search only for descriptions.
+
 **Q112. Design an AI system for energy-grid operations support.**
 *Constraints:* Real-time telemetry, regulatory reporting, operator-in-the-loop, safety.
 *Probe:* Design the latency and reliability requirements and what they exclude.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI helps operators by summarizing alarms, telemetry, and procedures.
+> - Draft regulatory reports.
+>
+> **Probe:** Real-time control needs very fast and extremely reliable systems. That excludes LLMs from the control loop. AI is only advisory, for summaries and reports, with operators in charge.
 
 **Q113. Design an AI assistant for procurement and supplier negotiation.**
 *Constraints:* Contract terms, spend data, market benchmarks, approval workflows.
 *Probe:* Design the confidentiality boundary between supplier data sets.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze contracts, spend data, and market benchmarks.
+> - Suggest negotiation points.
+>
+> **Probe:** Each supplier's data is separated. Never use one supplier's confidential pricing in another supplier's negotiation materials. Enforce with access controls and data tags.
+
 **Q114. Design an AI system for logistics route and exception optimization.**
 *Constraints:* 4,000 vehicles, real-time constraints, driver communication, regulatory hours.
 *Probe:* Where is an optimizer better than an LLM, and how do they compose?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - A route **optimizer** (math solver) plans routes.
+> - An LLM handles communication and explains exceptions.
+>
+> **Probe:** The optimizer is better for routing math (time, distance, driver hour rules). The LLM explains changes, talks with drivers and customers, and turns messages into optimizer inputs.
 
 **Q115. Design an AI system for warranty-claim analysis.**
 *Constraints:* Text plus telemetry, fraud detection, defect-pattern discovery, recall implications.
 *Probe:* Design the escalation when a pattern suggests a safety defect.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Analyze claim text and telemetry; detect fraud and defect patterns with clustering.
+>
+> **Probe:** When a pattern suggests a safety issue, alert the product safety team immediately with evidence. They decide on investigation or recall.
+
 **Q116. Design an AI system for EHS (environment, health, safety) incident analysis.**
 *Constraints:* Regulated reporting, near-miss detection, multi-site, root-cause support.
 *Probe:* Design the human validation before any regulatory submission.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Collect incident reports from all sites; classify and suggest root causes.
+>
+> **Probe:** Safety experts review and approve any regulatory submission. The AI only drafts.
 
 <a id="s16-11"></a>
 
@@ -13202,33 +13314,93 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* Real-time inventory and pricing, multi-provider, booking capability, 20M users.
 *Probe:* Design the consistency problem between a quoted price and a bookable price.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Travel assistant with tools for flights, hotels, and booking.
+>
+> **Probe:** Prices change quickly. Always **re-check the price live** right before booking. If it changed, show the new price and ask for confirmation.
+
 **Q118. Design an AI system for airline irregular-operations (IROPS) rebooking.**
 *Constraints:* 40,000 disrupted passengers in hours, fairness rules, regulatory compensation.
 *Probe:* Design the prioritization policy and its auditability.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - An optimizer rebooks passengers using rules.
+> - An LLM explains options to passengers in plain language.
+>
+> **Probe:** Prioritization rules (for example tight connections, special needs, status) are written clearly and versioned. Every decision is logged with the rule applied, so it can be audited.
 
 **Q119. Design an AI concierge for a hotel group.**
 *Constraints:* 900 properties, local knowledge, upsell, PMS integration, 14 languages.
 *Probe:* Design the per-property knowledge management at that scale.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Chat in 14 languages; connected to the property management system (PMS).
+> - RAG over property information.
+>
+> **Probe:** Each property has its own knowledge base (content owned by local staff) with templates. Shared brand content is common. Regular review reminders keep it fresh.
+
 **Q120. Design an AI system for corporate-travel policy compliance.**
 *Constraints:* Policy varies by cost center, pre-trip approval, expense integration.
 *Probe:* Design the policy representation so it is both machine-checkable and human-editable.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Check trips against policy before approval.
+>
+> **Probe:** Store policies as **structured rules** (limits by cost center and trip type) in a simple editor, with plain-language descriptions. Rules engines check them; the LLM explains results.
 
 **Q121. Design an AI assistant for ride-hailing driver support.**
 *Constraints:* 800K drivers, mobile, safety-critical escalations, 20 languages, cost per interaction under $0.02.
 *Probe:* How do you hit that cost target?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Mobile chat in 20 languages for driver help.
+> - Safety issues escalate to humans quickly.
+>
+> **Probe:** Use a small, cheap model, cache common answers, short prompts, and handle simple cases with rules or buttons (no AI needed).
+
 **Q122. Design an AI system for airline crew scheduling support.**
 *Constraints:* Regulatory duty limits, union rules, disruption response, optimizer integration.
 *Probe:* What must never be an LLM decision here?
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - An optimizer creates schedules.
+> - AI helps explain and answer questions.
+>
+> **Probe:** Duty limits, union rules, and schedule decisions must never be decided by an LLM. These are legal and safety rules handled by the optimizer and humans.
 
 **Q123. Design an AI system for restaurant-chain operations support.**
 *Constraints:* 4,000 locations, inventory, labor, local regulations, franchisee data isolation.
 *Probe:* Design multi-tenancy where franchisees are separate legal entities.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Operations assistant for inventory, labor, and regulations.
+>
+> **Probe:** Each franchisee is a separate tenant with its own data and permissions. Shared corporate content is common. Data is never shared between franchisees.
+
 **Q124. Design an AI system for freight-booking and rate quoting.**
 *Constraints:* Real-time capacity, multi-modal, contract versus spot rates, margin rules.
 *Probe:* Design the quote-validity and commitment model.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Quote using real-time capacity and rate tables.
+>
+> **Probe:** Each quote has an expiry time and a reference ID. Prices come from rate engines (not the LLM). Booking within the valid time honors the quote.
 
 <a id="s16-12"></a>
 
@@ -13238,41 +13410,112 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* Accessibility mandates, 12 languages, low digital literacy, appeal rights, no wrong denials.
 *Probe:* Design the "the AI must never deny a benefit" constraint architecturally.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Accessible assistant helps people apply and answers questions.
+>
+> **Probe:** The AI can only help and approve-track. Any denial must come from a human caseworker. The system has no "deny" action at all.
+
 **Q126. Design an AI system for citizen-services 311 intake.**
 *Constraints:* Voice and text, 4M requests/year, routing to 40 departments, SLA tracking.
 *Probe:* Design the misroute detection and correction loop.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Voice and text intake; classify and route to departments.
+>
+> **Probe:** Detect misroutes when departments reassign requests. Use these as training data to improve routing.
 
 **Q127. Design an AI system for public-records request processing.**
 *Constraints:* Statutory deadlines, redaction requirements, exemption determinations.
 *Probe:* Design the redaction verification — what is the cost of a miss?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI finds relevant records and suggests redactions.
+>
+> **Probe:** A missed redaction can expose private data (serious harm). Use AI plus pattern detection, then human review of all suggestions before release.
+
 **Q128. Design an AI tutoring system for K-12.**
 *Constraints:* Child safety, curriculum alignment, no answer-giving, teacher visibility, COPPA/FERPA.
 *Probe:* Design the safety layer and the parent/teacher transparency model.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Tutor guides students with hints, not answers.
+> - Strong content filters for children.
+>
+> **Probe:** Safety filters on all inputs and outputs. Teachers and parents can see conversation summaries. Data is handled under COPPA and FERPA rules.
 
 **Q129. Design an AI assistant for university student services.**
 *Constraints:* Registration, financial aid, advising; FERPA; peak load at term start (80× baseline).
 *Probe:* Design for the 80× peak.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Answers student questions about registration, aid, and advising.
+>
+> **Probe:** Use autoscaling, caching of common answers, pre-computed FAQs, and queues for non-urgent requests. Load-test for 80× traffic.
+
 **Q130. Design an AI system for grading and feedback support.**
 *Constraints:* Instructor ownership, academic-integrity concerns, fairness, appeals.
 *Probe:* Design the calibration against instructor grading.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI suggests grades and feedback; instructors decide.
+>
+> **Probe:** Compare AI grades with instructor grades on samples. Only use if agreement is high, and keep monitoring.
 
 **Q131. Design an AI system for research-grant discovery and proposal support.**
 *Constraints:* 40K funding opportunities, eligibility matching, compliance requirements.
 *Probe:* Design the eligibility logic — structured rules versus LLM reasoning.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Match researchers with funding opportunities and help with proposals.
+>
+> **Probe:** Use **structured rules** for hard eligibility (career stage, institution type). Use LLMs for matching research topics.
+
 **Q132. Design an AI system for emergency-management coordination.**
 *Constraints:* Multi-agency, real-time, life-safety, degraded infrastructure, misinformation risk.
 *Probe:* Design for operating when networks and cloud access are unreliable.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Share information among agencies; summarize reports.
+>
+> **Probe:** Design for offline operation: local servers, cached data, simple fallback tools, and radio or satellite links.
 
 **Q133. Design an AI assistant for a nonprofit's donor engagement.**
 *Constraints:* Small budget, 400K donors, personalization, donor-privacy expectations.
 *Probe:* Design for a $2K/month total AI budget.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Personalized donor messages using templates.
+>
+> **Probe:** With $2K/month: use cheap models, batch generation, small prompts, and templates. Avoid custom infrastructure; use managed services.
+
 **Q134. Design an AI system for municipal permit and inspection processing.**
 *Constraints:* Code compliance, plan review, statutory timelines, appeal rights.
 *Probe:* Design the human-decision boundary for a legally binding determination.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI checks plans against code and drafts reports.
+>
+> **Probe:** Final legal approvals or denials are made by human officials. AI only assists.
 
 <a id="s16-13"></a>
 
@@ -13282,33 +13525,89 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* 30 languages, brand voice consistency, regional regulation, 20M users.
 *Probe:* How do you maintain brand voice across languages you cannot evaluate in-house?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Chatbot in 30 languages with brand guidelines.
+>
+> **Probe:** Write clear brand rules and examples per language. Use native-speaker reviewers or agencies to check samples. Use LLM judges with brand rubrics in each language, validated by those reviewers.
+
 **Q136. Design an AI system for newsroom research and fact-checking support.**
 *Constraints:* Source verification, no fabrication, deadline pressure, editorial standards.
 *Probe:* Design the source-provenance chain that an editor can verify in 60 seconds.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Research assistant finds sources and checks facts.
+>
+> **Probe:** Each claim links directly to the source with the quote and date. The editor clicks once to see it.
 
 **Q137. Design an AI content-moderation system.**
 *Constraints:* 40M items/day, 20 languages, policy nuance, appeals, moderator wellbeing.
 *Probe:* Design the confidence tiering that routes to human review.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI classifiers flag harmful content.
+>
+> **Probe:** High confidence: auto-action. Medium: human review. Low: allow. Moderators get breaks, blurred images, and support.
+
 **Q138. Design an AI system for media-asset search and rights management.**
 *Constraints:* 20M assets, video and image, licensing constraints, usage rights expiry.
 *Probe:* Design rights enforcement at retrieval time.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Search video and images; track usage rights.
+>
+> **Probe:** Filter out assets whose rights expired or do not allow the intended use during search.
 
 **Q139. Design an AI system for localization and subtitle generation.**
 *Constraints:* 40 languages, cultural adaptation, timing constraints, quality tiers.
 *Probe:* Design the quality-tier routing and human review sampling.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI creates subtitles and translations.
+>
+> **Probe:** Premium content gets full human review. Standard content gets sampled review. Low-priority content is fully automated.
+
 **Q140. Design an AI system for social-listening and crisis detection.**
 *Constraints:* Real-time, false-alarm cost, escalation to communications leadership.
 *Probe:* Design the signal-to-noise threshold and the escalation ladder.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Monitor social media for spikes in negative mentions.
+>
+> **Probe:** Alert only on significant volume and sentiment changes. Escalate first to the social team, then to communications leadership if it grows.
 
 **Q141. Design an AI assistant for internal corporate communications.**
 *Constraints:* 40,000 employees, tone and policy compliance, multi-channel, measurement.
 *Probe:* Design the approval workflow that does not slow urgent communications.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI drafts messages with tone checks.
+>
+> **Probe:** Urgent messages use a fast-track approval with a short list of approvers. Normal messages follow standard review.
+
 **Q142. Design an AI system for podcast/video content indexing and clip generation.**
 *Constraints:* 200K hours of media, speaker diarization, searchable, rights-aware.
 *Probe:* Design the multimodal index and its cost model.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Transcribe media, identify speakers, index text and visual scenes.
+>
+> **Probe:** Index transcripts with timestamps, speakers, and topics. Process once in batch to control cost; store results. Track rights for clips.
 
 <a id="s16-14"></a>
 
@@ -13318,33 +13617,102 @@ Every question has a simple-English **Answer** right below it. Click a topic to 
 *Constraints:* 4,000 tables, semantic layer, row-level security, wrong numbers are unacceptable.
 *Probe:* How do you prevent a confidently wrong number from reaching an executive deck?
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - A semantic layer defines metrics and business terms.
+> - The LLM generates SQL against the semantic layer.
+> - Row-level security is enforced in the database.
+>
+> **Probe:** Validate SQL, show the query and definitions used, compare with certified metrics, and require review before results go into executive decks.
+
 **Q144. Design an AI assistant for a data catalog and lineage system.**
 *Constraints:* 200K datasets, ownership, quality signals, self-service discovery.
 *Probe:* Design the trust signals surfaced with every answer.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Search datasets by description; show lineage and owners.
+>
+> **Probe:** Show owner, last update time, quality scores, usage, and certification status with every answer.
 
 **Q145. Design an AI system for automated data-quality issue detection and triage.**
 *Constraints:* 8,000 pipelines, alert fatigue is the current failure, owner routing.
 *Probe:* Design the alert-consolidation logic.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Detect data issues; group alerts; route to owners.
+>
+> **Probe:** Group related alerts by pipeline, root cause, and lineage into one incident instead of many alerts.
+
 **Q146. Design an AI system that generates executive dashboards and narratives from data.**
 *Constraints:* Numerical accuracy, trend explanation, no spurious causation claims.
 *Probe:* Design the guard against fabricated causal explanations.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Generate dashboards and summaries from data.
+>
+> **Probe:** Numbers come from queries. The AI describes trends but cannot claim causes unless supported by analysis or evidence.
 
 **Q147. Design an AI assistant for a data-governance program.**
 *Constraints:* Classification, policy enforcement, 200K datasets, regulatory mapping.
 *Probe:* Design the classification accuracy validation.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI classifies datasets and maps them to policies.
+>
+> **Probe:** Compare AI classifications with expert-labeled samples. Review high-risk datasets manually.
+
 **Q148. Design an AI system for anomaly explanation in business metrics.**
 *Constraints:* Detects a drop, explains the driver, 4,000 metrics, executive-facing.
 *Probe:* Design the drill-down that distinguishes correlation from cause.
+
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - Detect metric drops and explain by breaking down by dimensions.
+>
+> **Probe:** Break the metric down by region, product, and channel to find where the drop is. Show this as "likely driver" (correlation), and only claim cause when there is clear evidence.
 
 **Q149. Design an AI system for ETL pipeline generation and migration.**
 *Constraints:* Legacy ETL to modern stack, 6,000 jobs, behavior preservation, phased cutover.
 *Probe:* Design the equivalence verification.
 
+<!-- answer -->
+> **Answer:** **Design:**
+>
+> - AI translates old ETL jobs to the new stack.
+>
+> **Probe:** Run old and new pipelines in parallel and compare outputs (row counts, checksums, values). Cut over only when they match.
+
 **Q150. 🔴 Grand capstone — design a unified enterprise AI platform** serving 12 of the scenarios above for a 60,000-person multinational.
 *Constraints:* Shared gateway, RAG, agent runtime, MCP layer, evaluation, observability, governance; 4 regions with EU and India residency; 99.95% availability; SOC 2 + GDPR + HIPAA for one business unit; 80 consuming teams; $12M annual budget; 24-month horizon.
 *Probe:* Present it as a 45-minute architecture review: reference architecture, build sequence, org model, top five risks, and what you would explicitly not build.
+
+<!-- answer -->
+> **Answer:** **Reference architecture:** one shared platform: AI gateway (multi-provider, policies, cost tracking) → RAG service (permission-aware) → agent runtime on a durable workflow engine → MCP gateway and registry for tools → evaluation service → observability. Scenario teams build on top.
+>
+> **Regions:** 4 regions; EU and India stacks keep data in-region; a separate HIPAA-ready environment for the health business unit.
+>
+> **Availability (99.95%):** multi-zone, multi-region, multi-provider, degraded modes.
+>
+> **Build sequence:** (1) gateway, identity, and governance; (2) RAG + evaluation with 2–3 lighthouse use cases; (3) agent runtime + MCP; (4) self-service onboarding for all 80 teams; (5) optimize cost and quality.
+>
+> **Org model:** central platform team (~25–30 people), embedded AI engineers, AI governance council, and a center of excellence.
+>
+> **Budget ($12M/year):** roughly 40% people, 35% inference, 15% infrastructure, 10% tools.
+>
+> **Top five risks:** data leakage, provider dependency, runaway costs, low adoption, and changing regulations.
+>
+> **What I would not build:** our own foundation model, our own vector database, our own observability stack, or a custom agent framework when proven ones exist.
+
 [↑ Back to contents](#contents)
 
 <a id="domain-17"></a>
